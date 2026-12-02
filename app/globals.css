@@ -1,26 +1,457 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ── Brand tokens ─────────────────────────────────────────────── */
+@theme {
+  --color-ink: #080808;
+  --color-charcoal: #151515;
+  --color-graphite: #1d1b18;
+  --color-gold: #c6a66b;
+  --color-gold-light: #dcc497;
+  --color-bronze: #765824; /* gold for text on light backgrounds: 5.9:1 on ivory, 5:1 on sand (AA) */
+  --color-ivory: #f7f3eb;
+  --color-sand: #e9dfd0;
+  --color-mist: #aaa499; /* muted text on dark (AA) */
+  --color-stone: #5e584f; /* muted text on light (AA) */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --animate-rise: rise 1.4s var(--ease-luxe) both;
+  --animate-settle: settle 2.8s var(--ease-luxe) both;
+  --animate-fade: fade 1.6s ease both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(1.75rem); }
+  }
+  @keyframes settle {
+    from { transform: scale(1.14); }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ── Base ─────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    background-color: var(--color-ink);
+    color: var(--color-ivory);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* Lock page scroll while the menu or lightbox (native <dialog>) is open. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.7;
+  }
+  /*
+   * Long pages: lay out and paint each section only as it nears the viewport. Tracing showed the first
+   * frame waiting on one layout pass of the whole page (~14,000px on home); this removes most of it.
+   * Content stays in the accessibility tree, tab order and find-in-page. The first section (hero) always renders.
+   */
+  main > section:not(:first-of-type),
+  footer {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-gold); color: var(--color-ink); }
+  /* 2px ring; bronze on light surfaces, where gold would fall below 3:1. */
+  :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 4px; }
+  :is(.bg-ivory, .bg-sand) :focus-visible { outline-color: var(--color-bronze); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ── Components ───────────────────────────────────────────────── */
+@layer components {
+  .container-luxe {
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4.5vw, 4.5rem);
+  }
+  .section { padding-block: clamp(5.5rem, 11vw, 10.5rem); }
+
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.32em;
+    line-height: 1.6;
+    text-transform: uppercase;
+    color: var(--color-gold);
+  }
+  .display {
+    font-family: var(--font-serif);
+    font-weight: 300;
+    line-height: 0.98;
+    letter-spacing: -0.015em;
+  }
+  .lead {
+    font-size: clamp(1.05rem, 1.25vw, 1.22rem);
+    font-weight: 300;
+    line-height: 1.8;
+  }
+  .gold-sheen {
+    background: linear-gradient(100deg, #a9844c 0%, #e8d3a4 38%, #c6a66b 58%, #9a7742 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    padding-inline: 1.9rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    transition: background-color 0.5s var(--ease-luxe), color 0.5s var(--ease-luxe), border-color 0.5s var(--ease-luxe);
+  }
+  .btn-gold { background-color: var(--color-gold); color: var(--color-ink); }
+  .btn-gold:hover { background-color: var(--color-gold-light); }
+  .btn-line { border-color: rgb(198 166 107 / 0.55); color: var(--color-ivory); }
+  .btn-line:hover { background-color: var(--color-gold); border-color: var(--color-gold); color: var(--color-ink); }
+  .btn-ink { background-color: var(--color-ink); color: var(--color-ivory); }
+  .btn-ink:hover { background-color: var(--color-graphite); color: var(--color-gold-light); }
+  .btn-line-ink { border-color: rgb(8 8 8 / 0.28); color: var(--color-ink); }
+  .btn-line-ink:hover { background-color: var(--color-ink); border-color: var(--color-ink); color: var(--color-ivory); }
+
+  /* Underline that draws in on hover. */
+  .link-line {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+    padding-bottom: 0.15em;
+    transition: background-size 0.6s var(--ease-luxe), color 0.4s ease;
+  }
+  .link-line:hover, .link-line[aria-current="page"] { background-size: 100% 1px; }
+
+  /* Semicircular top, the brand's recurring frame (palace arches, mandaps). */
+  .arch { border-radius: 999px 999px 0 0; }
+
+  .hairline {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(198 166 107 / 0.6), transparent);
+  }
+
+  /* Designed stand-in for imagery the client has not yet supplied. */
+  .plate {
+    background:
+      radial-gradient(120% 75% at 50% 28%, rgb(198 166 107 / 0.13), transparent 62%),
+      linear-gradient(160deg, #1b1916, #0d0c0b);
+  }
+
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .select-chevron {
+    appearance: none;
+    cursor: pointer;
+    padding-right: 2rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2380612c'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.25rem center;
+  }
+
+  .marquee { animation: marquee 70s linear infinite; }
+  .marquee:hover { animation-play-state: paused; }
+
+  .prose-luxe > * + * { margin-top: 1.5rem; }
+  .prose-luxe p { font-size: 1.125rem; line-height: 1.9; color: var(--color-stone); }
+  .prose-luxe p:first-child::first-letter {
+    float: left;
+    font-family: var(--font-serif);
+    font-size: 4.6em;
+    line-height: 0.82;
+    padding: 0.06em 0.12em 0 0;
+    color: var(--color-bronze);
+  }
+  .prose-luxe h2 {
+    margin-top: 3.5rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.8rem, 2.6vw, 2.3rem);
+    line-height: 1.15;
+    color: var(--color-ink);
+  }
+  .prose-luxe blockquote {
+    margin-block: 3rem;
+    padding-block: 2rem;
+    border-block: 1px solid rgb(128 97 44 / 0.35);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.7rem, 2.8vw, 2.4rem);
+    line-height: 1.25;
+    text-align: center;
+    color: var(--color-ink);
+  }
+}
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+@keyframes scroll-cue {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(200%); }
+}
+.scroll-cue { animation: scroll-cue 2.6s var(--ease-luxe) infinite; }
+
+/* ── Navigation: full-width bar that floats into a capsule on scroll ── */
+.nav-shell {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  margin-inline: auto;
+  border: 1px solid transparent;
+}
+/* Scrim behind the transparent bar so links stay legible over bright photographs; fades as the capsule forms. */
+.nav-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -2.5rem;
+  z-index: -2;
+  pointer-events: none;
+  background-image: linear-gradient(to bottom, rgb(8 8 8 / 0.62), rgb(8 8 8 / 0.25) 60%, transparent);
+}
+/* Frosted fill lives on a pseudo-element so only its opacity animates (blur stays static). */
+.nav-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: rgb(12 12 11 / 0.9);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  opacity: 0;
+}
+.nav-row { height: 5.5rem; }
+@media (min-width: 64rem) { .nav-row { height: 6.5rem; } }
+@supports (animation-timeline: scroll()) {
+  .nav-shell, .nav-shell::before, .nav-shell::after, .nav-row, .nav-logo {
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root);
+    animation-range: 0 9rem;
+  }
+  .nav-shell { animation-name: nav-float; }
+  .nav-row { animation-name: nav-row; }
+  .nav-logo { animation-name: nav-logo; }
+  .nav-shell::before { animation-name: nav-fill; }
+  .nav-shell::after { animation-name: nav-scrim; }
+}
+@keyframes nav-float {
+  to {
+    width: min(78rem, calc(100% - 1.25rem));
+    margin-top: 0.625rem;
+    border-radius: 999px;
+    border-color: rgb(198 166 107 / 0.22);
+    box-shadow: 0 18px 50px -20px rgb(0 0 0 / 0.7);
+  }
+}
+@keyframes nav-fill { to { opacity: 1; } }
+@keyframes nav-scrim { to { opacity: 0; } }
+@keyframes nav-row { to { height: 4.25rem; } }
+@keyframes nav-logo { to { transform: scale(0.84); } }
+
+.nav-link {
+  position: relative;
+  padding-block: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgb(247 243 235 / 0.82);
+  transition: color 0.4s ease;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0.15rem;
+  height: 1px;
+  background: var(--color-gold);
+  transform: scaleX(0);
+  transition: transform 0.6s var(--ease-luxe);
+}
+.nav-link:hover, .nav-link[aria-current="page"] { color: var(--color-gold-light); }
+.nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+
+/* Gold fill that sweeps across on hover. */
+.btn-sweep {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: rgb(198 166 107 / 0.6);
+  color: var(--color-ivory);
+  transition: color 0.5s var(--ease-luxe), border-color 0.5s ease;
+}
+.btn-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-gold);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.6s var(--ease-luxe);
+}
+.btn-sweep:hover { color: var(--color-ink); border-color: var(--color-gold); }
+.btn-sweep:hover::before { transform: scaleX(1); transform-origin: left; }
+
+/* ── Scroll-driven reveals, image unveils and parallax (CSS only) ── */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal] {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    [data-unveil] {
+      animation: unveil linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    [data-parallax] {
+      scale: 1.14;
+      animation: parallax linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(2.5rem); }
+}
+@keyframes unveil {
+  from { clip-path: inset(14% 8% 0 8%); opacity: 0.4; }
+}
+@keyframes parallax {
+  from { translate: 0 -6%; }
+  to { translate: 0 6%; }
+}
+
+/* ── Article reading progress: a gold hairline that fills with the scroll (hidden where unsupported) ── */
+.read-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .read-progress {
+    display: block;
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: 50;
+    height: 2px;
+    background: var(--color-gold);
+    transform-origin: left;
+    animation: read-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes read-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ── Hero slideshow: 7s per frame, a 2s dissolve into the next, slow drift ── */
+.hero-slide {
+  opacity: 0;
+  animation: hero-slide 28s ease-in-out infinite;
+}
+/* The animation already shows frame one at load; a visible base style also lets browsers count it for LCP. */
+.hero-slide:first-child { opacity: 1; }
+.hero-slide img { animation: hero-drift 28s linear infinite; animation-delay: inherit; }
+@keyframes hero-slide {
+  0% { opacity: 0; }
+  7%, 25% { opacity: 1; }
+  32%, 100% { opacity: 0; }
+}
+@keyframes hero-drift {
+  from { scale: 1.1; }
+  32%, to { scale: 1; }
+}
+.hero-caption { color: rgb(247 243 235 / 0.45); animation: hero-caption 28s linear infinite; }
+.hero-progress { transform: scaleX(0); animation: hero-progress 28s linear infinite; }
+@keyframes hero-caption {
+  0% { color: rgb(247 243 235 / 0.45); }
+  7%, 25% { color: var(--color-ivory); }
+  32%, 100% { color: rgb(247 243 235 / 0.45); }
+}
+@keyframes hero-progress {
+  0% { transform: scaleX(0); opacity: 1; }
+  25% { transform: scaleX(1); opacity: 1; }
+  32%, 100% { transform: scaleX(1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-caption, .hero-progress { animation: none; }
+  .hero-slide:first-child { opacity: 1; animation: none; }
+  .hero-slide:not(:first-child) { display: none; }
+}
+
+/* ── Page transitions (React <ViewTransition>, Chromium/Safari) ── */
+::view-transition { pointer-events: none; }
+::view-transition-group(site-header) { animation: none; z-index: 100; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+::view-transition-old(.page) { animation: 240ms ease both vt-out; }
+::view-transition-new(.page) { animation: 560ms var(--ease-luxe) 120ms both vt-in; }
+::view-transition-group(.morph) { animation-duration: 520ms; animation-timing-function: var(--ease-luxe); }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; translate: 0 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* ── Native dialogs: menu + lightbox ─────────────────────────── */
+dialog.sheet {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-ink);
+  color: var(--color-ivory);
+}
+dialog.sheet[open] { animation: sheet-in 0.5s ease both; }
+@keyframes sheet-in {
+  from { opacity: 0; }
+}
+dialog.sheet::backdrop { background: rgb(8 8 8 / 0.9); }
+dialog.sheet[open] .menu-panel { animation: curtain 0.9s var(--ease-luxe) both; }
+@keyframes curtain {
+  from { clip-path: inset(0 0 100% 0); }
 }
