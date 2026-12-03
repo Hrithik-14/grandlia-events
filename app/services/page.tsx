@@ -1,42 +1,41 @@
 import Link from "next/link";
 import { ArrowRight } from "@/components/icons";
-import { EnquiryCta, Process } from "@/components/sections";
+import { ContactCta, Process } from "@/components/sections";
 import { IllustrativeTag, PageHero, Photo, Rosette, SectionIntro } from "@/components/ui";
-import type { Service } from "@/content/types";
+import { media } from "@/content/media";
+import { eventGroups } from "@/content/services";
+import { contactHref } from "@/content/site";
+import type { EventGroup, Service } from "@/content/types";
 import { getServices } from "@/lib/cms";
-import { pageMeta } from "@/lib/utils";
+import { cn, isLandscape, isLowRes, mediaWidth, pageMeta } from "@/lib/utils";
 
 export const metadata = pageMeta({
   title: "Services",
   description:
-    "Luxury and destination weddings, engagements, haldi and pre-wedding events, birthdays, private celebrations, corporate events, launches, entertainment and DJ nights by Grandlia Events.",
+    "Luxury and destination weddings, engagements, haldi and pre-wedding events, DJ nights, concerts and live entertainment, corporate events, product launches, birthdays and private celebrations by Grandlia Events.",
   path: "/services",
 });
 
-const num = (i: number, total: number) => `${String(i + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
-
-function Links({ s, light }: { s: Service; light?: boolean }) {
+/** Every service offers both paths: its own page, and the contact form with the occasion preselected. */
+function Links({ s, light, className = "mt-10" }: { s: Service; light?: boolean; className?: string }) {
   return (
-    <div className="mt-10 flex flex-wrap items-center gap-6">
-      <Link href={`/services/${s.slug}`} className={light ? "btn btn-gold rounded-full" : "btn btn-ink rounded-full"}>
-        Discover <ArrowRight className="size-4" />
+    <div className={cn("flex flex-wrap items-center gap-x-6 gap-y-4", className)}>
+      <Link href={`/services/${s.slug}`} className={light ? "btn btn-gold" : "btn btn-ink"}>
+        Discover<span className="sr-only"> {s.title}</span> <ArrowRight className="size-4" />
       </Link>
-      <Link
-        href={`/enquire?service=${s.slug}`}
-        className={`link-line text-xs font-medium tracking-[0.24em] uppercase ${light ? "text-ivory" : "text-ink"}`}
-      >
-        Enquire
+      <Link href={contactHref(s.slug)} className={cn("link-line link-cta", light ? "text-ivory" : "text-ink")}>
+        Get in Touch<span className="sr-only"> about {s.title}</span>
       </Link>
     </div>
   );
 }
 
-function Highlights({ s }: { s: Service }) {
+function Highlights({ s, light }: { s: Service; light?: boolean }) {
   return (
     <ul className="mt-8 grid gap-x-8 sm:grid-cols-2">
       {s.highlights.map((h) => (
         <li key={h} className="flex items-start gap-3 border-t border-current/10 py-3.5 text-[0.95rem]">
-          <Rosette className="mt-1 size-4 shrink-0 text-bronze" />
+          <Rosette className={cn("mt-1 size-4 shrink-0", light ? "text-gold" : "text-bronze")} />
           <span>{h}</span>
         </li>
       ))}
@@ -44,100 +43,111 @@ function Highlights({ s }: { s: Service }) {
   );
 }
 
-/** Four editorial layouts, rotated so no two neighbouring services look alike. */
-function ServiceBlock({ s, i, total }: { s: Service; i: number; total: number }) {
-  const heading = (
-    <>
-      <span className="font-sans text-xs tracking-[0.24em] text-bronze">{num(i, total)}</span>
-      <h2 className="display mt-5 text-[clamp(2.6rem,4.6vw,4.4rem)]">
+/**
+ * Cover photograph, never shown wider than its native size. A small portrait original (Grandlia's own 480×640
+ * photographs) sits matted on a tinted panel, so the frame keeps its proportions beside its neighbours at every
+ * screen size; a small landscape frame is simply capped at its native width.
+ */
+function Cover({ s, sizes, className }: { s: Service; sizes: string; className?: string }) {
+  const low = isLowRes(s.cover);
+  const native = typeof s.cover.src === "object" ? s.cover.src : undefined;
+  const photo = (
+    <Photo
+      media={s.cover}
+      fill
+      quality={s.cover.origin === "grandlia" ? 90 : undefined}
+      sizes={low ? `${mediaWidth(s.cover)}px` : sizes}
+      className="object-cover transition-transform duration-1400 ease-luxe group-hover:scale-105"
+    />
+  );
+  if (low && native && !isLandscape(s.cover))
+    return (
+      <div className={cn("relative flex items-center justify-center bg-ink/[0.06] p-4 md:p-6", className)}>
+        <div className="relative h-full overflow-hidden" style={{ aspectRatio: `${native.width} / ${native.height}`, maxHeight: native.height }}>
+          {photo}
+        </div>
+      </div>
+    );
+  return (
+    <div className={cn("relative overflow-hidden bg-sand", low && "mx-auto w-full", className)} style={low ? { maxWidth: mediaWidth(s.cover) } : undefined}>
+      {photo}
+      <IllustrativeTag media={s.cover} />
+    </div>
+  );
+}
+
+/** One service told in full: its photograph beside the description and highlights. flip puts the photograph on the right. */
+function ServiceRow({ s, flip }: { s: Service; flip?: boolean }) {
+  return (
+    <article id={s.slug} className="grid scroll-mt-28 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+      <Link href={`/services/${s.slug}`} tabIndex={-1} aria-hidden className={cn("group block lg:col-span-6 lg:row-start-1", flip && "lg:col-start-7")}>
+        <Cover s={s} sizes="(min-width: 1024px) 45vw, 100vw" className="aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5]" />
+      </Link>
+      <div className={cn("lg:col-span-5 lg:row-start-1", flip ? "lg:col-start-1" : "lg:col-start-8")}>
+        <h3 className="display text-title-lg">
+          <Link href={`/services/${s.slug}`} className="transition-colors hover:text-bronze">
+            {s.title}
+          </Link>
+        </h3>
+        <p className="mt-3 font-serif text-2xl text-bronze italic">{s.tagline}</p>
+        <p className="mt-7 text-lg leading-relaxed text-stone">{s.description}</p>
+        <Highlights s={s} />
+        <Links s={s} />
+      </div>
+    </article>
+  );
+}
+
+/** Compact entry: photograph, title, tagline (and optionally the description), links aligned to the card's foot. */
+function ServiceCard({ s, description }: { s: Service; description?: boolean }) {
+  return (
+    <article id={s.slug} className="flex scroll-mt-28 flex-col">
+      <Link href={`/services/${s.slug}`} tabIndex={-1} aria-hidden className="group block">
+        <Cover s={s} sizes="(min-width: 1280px) 24vw, (min-width: 640px) 46vw, 100vw" className="aspect-[4/3] sm:aspect-[4/5]" />
+      </Link>
+      <h3 className="display mt-7 text-title-sm">
         <Link href={`/services/${s.slug}`} className="transition-colors hover:text-bronze">
           {s.title}
         </Link>
-      </h2>
-      <p className="mt-3 font-serif text-2xl text-bronze italic">{s.tagline}</p>
-    </>
+      </h3>
+      <p className="mt-2 font-serif text-xl text-bronze italic">{s.tagline}</p>
+      {description && <p className="mt-4 leading-relaxed text-stone">{s.description}</p>}
+      <Links s={s} className="mt-auto pt-7" />
+    </article>
   );
-
-  switch (i % 4) {
-    case 0: // split
-      return (
-        <article id={s.slug} className="container-luxe grid scroll-mt-28 items-center gap-12 py-20 md:py-28 lg:grid-cols-12 lg:gap-16">
-          <figure data-unveil className="relative aspect-[4/5] overflow-hidden lg:col-span-6">
-            <Photo media={s.cover} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
-            <IllustrativeTag media={s.cover} />
-          </figure>
-          <div className="lg:col-span-5 lg:col-start-8">
-            {heading}
-            <p className="mt-8 text-lg leading-relaxed text-stone">{s.description}</p>
-            <Highlights s={s} />
-            <Links s={s} />
-          </div>
-        </article>
-      );
-    case 1: // overlap
-      return (
-        <article id={s.slug} className="container-luxe relative scroll-mt-28 py-20 md:py-28">
-          <figure data-unveil className="relative aspect-[4/3] overflow-hidden lg:ml-auto lg:w-[66%] lg:aspect-[16/10]">
-            <Photo media={s.cover} fill sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover" />
-            <IllustrativeTag media={s.cover} className="right-3 left-auto" />
-          </figure>
-          <div data-reveal className="relative -mt-16 bg-ivory p-8 shadow-[0_30px_80px_-40px_rgb(8_8_8/0.35)] md:mx-8 md:p-12 lg:absolute lg:top-1/2 lg:left-[max(1.25rem,4.5vw)] lg:mx-0 lg:mt-0 lg:w-[44%] lg:-translate-y-1/2">
-            {heading}
-            <p className="mt-6 leading-relaxed text-stone">{s.description}</p>
-            <Links s={s} />
-          </div>
-        </article>
-      );
-    case 2: // full-bleed band
-      return (
-        <article id={s.slug} className="relative isolate flex min-h-[78svh] scroll-mt-28 items-end overflow-hidden bg-ink text-ivory">
-          <div className="absolute inset-0 -z-10 overflow-hidden">
-            <Photo media={s.cover} fill sizes="100vw" data-parallax className="object-cover" />
-            <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/55 to-ink/10" />
-          </div>
-          <IllustrativeTag media={s.cover} className="top-5 right-5 bottom-auto left-auto" />
-          <div className="container-luxe grid w-full gap-10 py-16 md:py-20 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <span className="font-sans text-xs tracking-[0.24em] text-gold">{num(i, total)}</span>
-              <h2 className="display mt-5 text-[clamp(2.8rem,5.4vw,5.2rem)]">
-                <Link href={`/services/${s.slug}`} className="transition-colors hover:text-gold-light">
-                  {s.title}
-                </Link>
-              </h2>
-              <p className="mt-3 font-serif text-2xl text-gold-light italic">{s.tagline}</p>
-            </div>
-            <div className="self-end lg:col-span-5 lg:col-start-8">
-              <p className="leading-relaxed text-ivory/80">{s.description}</p>
-              <Links s={s} light />
-            </div>
-          </div>
-        </article>
-      );
-    default: // diptych
-      return (
-        <article id={s.slug} className="container-luxe scroll-mt-28 py-20 md:py-28">
-          <div className="mx-auto max-w-3xl text-center">
-            {heading}
-            <p className="mt-8 text-lg leading-relaxed text-stone">{s.description}</p>
-          </div>
-          <div className="mt-14 grid grid-cols-2 items-start gap-4 md:gap-8">
-            {[s.cover, s.gallery[0]].filter(Boolean).map((m, k) => (
-              <figure key={k} data-unveil className={`relative aspect-[4/5] overflow-hidden ${k === 1 ? "mt-12 md:mt-24" : ""}`}>
-                <Photo media={m} fill sizes="(min-width: 768px) 45vw, 50vw" className="object-cover" />
-                <IllustrativeTag media={m} />
-              </figure>
-            ))}
-          </div>
-          <div className="flex justify-center">
-            <Links s={s} />
-          </div>
-        </article>
-      );
-  }
 }
+
+function FamilyHeader({ index, group, count, light }: { index: number; group: (typeof eventGroups)[number]; count: number; light?: boolean }) {
+  return (
+    <header className={cn("grid gap-6 border-b pb-10 lg:grid-cols-12 lg:items-end", light ? "border-ivory/15" : "border-ink/12")}>
+      <div className="lg:col-span-7">
+        <p className={cn("eyebrow", !light && "text-bronze")}>
+          {String(index + 1).padStart(2, "0")} · {count} {count === 1 ? "service" : "services"}
+        </p>
+        <h2 id={`${group.id}-title`} className="display mt-5 text-title-lg">
+          {group.title}
+        </h2>
+      </div>
+      <p className={cn("lead lg:col-span-5 lg:col-start-8", light ? "text-ivory/75" : "text-stone")}>{group.intro}</p>
+    </header>
+  );
+}
+
+/*
+ * One composition per family, so the page never repeats a single card pattern twelve times:
+ * feature = the lead service in full, the rest as cards · band = services side by side over one photograph ·
+ * rows = alternating photograph-and-text rows · cards = a row of cards with descriptions.
+ */
+const familyLayout: Record<EventGroup, { layout: "feature" | "band" | "rows" | "cards"; tone: string }> = {
+  weddings: { layout: "feature", tone: "bg-ivory text-ink" },
+  entertainment: { layout: "band", tone: "bg-ink text-ivory" },
+  corporate: { layout: "rows", tone: "bg-sand text-ink" },
+  celebrations: { layout: "cards", tone: "bg-ivory text-ink" },
+};
 
 export default async function ServicesPage() {
   const services = await getServices();
+  const families = eventGroups.map((g) => ({ group: g, items: services.filter((s) => s.group === g.id) })).filter((f) => f.items.length > 0);
 
   return (
     <>
@@ -149,22 +159,96 @@ export default async function ServicesPage() {
             Every occasion, <em className="text-gold">its own world.</em>
           </>
         }
-        intro="From intimate dinners to multi-day weddings and brand launches, each Grandlia experience is designed from a blank page and delivered by one dedicated team."
+        intro="Weddings, live entertainment, brand experiences and private celebrations: each Grandlia experience is designed from a blank page and delivered by one dedicated team."
       >
-        <nav aria-label="Services" className="mt-14 flex flex-wrap gap-x-6 gap-y-3 border-t border-ivory/10 pt-8">
-          {services.map((s) => (
-            <a key={s.slug} href={`#${s.slug}`} className="link-line text-xs tracking-[0.18em] text-ivory/70 uppercase hover:text-gold">
-              {s.title}
-            </a>
+        {/* The full range at a glance, by family; each entry jumps to its section below. */}
+        <nav aria-label="Services" className="mt-14 grid gap-x-10 gap-y-8 border-t border-ivory/10 pt-10 sm:grid-cols-2 lg:grid-cols-4">
+          {families.map(({ group, items }) => (
+            <div key={group.id}>
+              <a href={`#${group.id}`} className="eyebrow tap link-line">
+                {group.label}
+              </a>
+              <ul className="mt-4 space-y-1">
+                {items.map((s) => (
+                  <li key={s.slug}>
+                    <a href={`#${s.slug}`} className="link-line inline-block py-1 text-sm text-ivory/75 hover:text-gold-light">
+                      {s.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </nav>
       </PageHero>
 
-      <section className="bg-ivory text-ink">
-        {services.map((s, i) => (
-          <ServiceBlock key={s.slug} s={s} i={i} total={services.length} />
-        ))}
-      </section>
+      {families.map(({ group, items }, i) => {
+        const { layout, tone } = familyLayout[group.id];
+        const header = <FamilyHeader index={i} group={group} count={items.length} light={layout === "band"} />;
+
+        if (layout === "band")
+          return (
+            <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`} className={cn("relative isolate scroll-mt-20 overflow-hidden", tone)}>
+              <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
+                <Photo media={media.entertainmentConcert} alt="" fill quality={60} sizes="100vw" data-parallax className="object-cover" />
+                <div className="absolute inset-0 bg-linear-to-b from-ink/90 via-ink/75 to-ink/90" />
+              </div>
+              <IllustrativeTag media={media.entertainmentConcert} className="top-5 right-5 bottom-auto left-auto" />
+              <div className="container-luxe section">
+                {header}
+                <div className="mt-14 grid gap-16 md:grid-cols-2 lg:gap-24">
+                  {items.map((s) => (
+                    <article key={s.slug} id={s.slug} className="flex scroll-mt-28 flex-col">
+                      <h3 className="display text-title-md">
+                        <Link href={`/services/${s.slug}`} className="transition-colors hover:text-gold-light">
+                          {s.title}
+                        </Link>
+                      </h3>
+                      <p className="mt-3 font-serif text-2xl text-gold-light italic">{s.tagline}</p>
+                      <p className="mt-6 leading-relaxed text-ivory/80">{s.description}</p>
+                      <Highlights s={s} light />
+                      <Links s={s} light className="mt-auto pt-10" />
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </section>
+          );
+
+        return (
+          <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`} className={cn("section scroll-mt-20", tone)}>
+            <div className="container-luxe">
+              {header}
+              {layout === "feature" && (
+                <>
+                  <div className="mt-16 md:mt-20">
+                    <ServiceRow s={items[0]} />
+                  </div>
+                  <div className="mt-20 grid gap-x-8 gap-y-16 sm:grid-cols-2 md:mt-28 xl:grid-cols-4">
+                    {items.slice(1).map((s) => (
+                      <ServiceCard key={s.slug} s={s} />
+                    ))}
+                  </div>
+                </>
+              )}
+              {layout === "rows" && (
+                <div className="mt-16 space-y-24 md:mt-20 md:space-y-32">
+                  {items.map((s, k) => (
+                    <ServiceRow key={s.slug} s={s} flip={k % 2 === 1} />
+                  ))}
+                </div>
+              )}
+              {layout === "cards" && (
+                <div className="mt-16 grid gap-x-8 gap-y-16 md:mt-20 md:grid-cols-3">
+                  {items.map((s) => (
+                    <ServiceCard key={s.slug} s={s} description />
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        );
+      })}
 
       <section className="section border-t border-ink/10 bg-ivory text-ink">
         <div className="container-luxe">
@@ -173,7 +257,7 @@ export default async function ServicesPage() {
         </div>
       </section>
 
-      <EnquiryCta />
+      <ContactCta />
     </>
   );
 }

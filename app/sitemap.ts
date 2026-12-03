@@ -1,10 +1,16 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/content/site";
-import { getArticles, getEvents, getServices } from "@/lib/cms";
+import { getArticles, getEvents, getRentalItems, getServices, getTestimonials } from "@/lib/cms";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [events, articles, services] = await Promise.all([getEvents(), getArticles(), getServices()]);
-  const pages = ["", "/about", "/services", "/portfolio", "/clients", "/journal", "/enquire", "/contact"];
+  const [events, articles, services, testimonials, rentals] = await Promise.all([getEvents(), getArticles(), getServices(), getTestimonials(), getRentalItems()]);
+  // /privacy and /terms join once Grandlia approves them (they are noindex drafts); /testimonials once a verified review exists;
+  // /rentals once a real (non-illustrative) rental piece exists.
+  const pages = [
+    "", "/about", "/services", "/portfolio", "/journal", "/contact",
+    ...(testimonials.some((t) => !t.demo) ? ["/testimonials"] : []),
+    ...(rentals.some((r) => !r.sample) ? ["/rentals"] : []),
+  ];
 
   // Sample (placeholder) entries are noindex and left out until real content replaces them.
   return [

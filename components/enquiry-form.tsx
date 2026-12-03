@@ -20,13 +20,13 @@ const today = () => new Date().toLocaleDateString("en-CA"); // local YYYY-MM-DD
 const read = (form: HTMLFormElement) => Object.fromEntries(new FormData(form)) as unknown as EnquiryInput;
 const last = enquirySteps.length - 1;
 
-const control =
+export const control =
   "mt-2 block w-full border-0 border-b border-ink/25 bg-transparent px-0 py-3 text-lg text-ink transition-colors placeholder:text-stone/60 focus:border-bronze focus:outline-none aria-invalid:border-[#9b2c2c]";
-const select = cn(control, "select-chevron pr-8");
+export const select = cn(control, "select-chevron pr-8");
 
 /**
- * A three-step consultation (About you → Your occasion → Your vision), then a review screen that hands the
- * enquiry to WhatsApp. All fields live in one form (hidden steps keep their values); nothing is stored.
+ * The Contact page form: a three-step consultation (About you → Your occasion → Your vision), then a review screen
+ * that hands the details to WhatsApp. All fields live in one form (hidden steps keep their values); nothing is stored.
  */
 export function EnquiryForm({ services, defaultService }: { services: { slug: string; title: string }[]; defaultService?: string }) {
   const id = useId();
@@ -94,13 +94,13 @@ export function EnquiryForm({ services, defaultService }: { services: { slug: st
         <p className="flex gap-4 border-l-2 border-bronze/60 bg-sand/50 px-5 py-4 text-sm leading-relaxed text-stone">
           <WhatsApp className="mt-0.5 size-4 shrink-0 text-bronze" />
           <span>
-            <strong className="font-medium text-ink">How enquiries work for now:</strong> after you review your details, we prepare a
+            <strong className="font-medium text-ink">How this works for now:</strong> after you review your details, we prepare a
             WhatsApp message for you to send to the Grandlia team. Nothing is submitted or stored on this website.
           </span>
         </p>
 
         {/* Progress: completed steps can be revisited; later steps unlock as each one is completed. */}
-        <nav aria-label="Enquiry progress">
+        <nav aria-label="Form progress">
           <ol className="grid grid-cols-3 gap-3">
             {enquirySteps.map((s, i) => (
               <li key={s.title}>
@@ -218,7 +218,7 @@ export function EnquiryForm({ services, defaultService }: { services: { slug: st
               </>
             ) : (
               <>
-                Review Enquiry <ArrowRight className="size-4" />
+                Review Your Details <ArrowRight className="size-4" />
               </>
             )}
           </button>
@@ -227,13 +227,13 @@ export function EnquiryForm({ services, defaultService }: { services: { slug: st
 
       {review && (
         <div className="border border-ink/15 bg-ivory p-8 md:p-12">
-          <p className="eyebrow text-bronze">Your enquiry is ready</p>
-          <h2 ref={(el) => el?.focus()} tabIndex={-1} className="display mt-5 text-[clamp(2.4rem,4vw,3.5rem)] focus:outline-none">
+          <p className="eyebrow text-bronze">Your message is ready</p>
+          <h2 ref={(el) => el?.focus()} tabIndex={-1} className="display mt-5 text-title-md focus:outline-none">
             Thank you, {review.name.trim().split(/\s+/)[0]}.
           </h2>
           <p className="mt-5 max-w-xl leading-relaxed text-stone">
             Nothing has been sent yet. Tap below to open WhatsApp with your details ready to send; the Grandlia team will reply
-            personally. Direct online submission will be added when Grandlia&rsquo;s enquiry system goes live.
+            personally. Direct online submission will be added when Grandlia&rsquo;s online system goes live.
           </p>
           <dl className="mt-10 grid gap-x-10 gap-y-5 border-t border-ink/10 pt-8 sm:grid-cols-2">
             {(
@@ -284,13 +284,13 @@ export function EnquiryForm({ services, defaultService }: { services: { slug: st
   );
 }
 
-function Section({ n, title, intro, hidden, children }: { n: string; title: string; intro: string; hidden: boolean; children: ReactNode }) {
+export function Section({ n, title, intro, hidden, children }: { n: string; title: string; intro: string; hidden: boolean; children: ReactNode }) {
   return (
     <fieldset hidden={hidden} className="grid animate-fade gap-x-10 gap-y-10 md:grid-cols-2">
       <legend className="mb-10 w-full border-b border-ink/10 pb-5">
         <span className="flex items-baseline gap-4">
           <span className="font-sans text-xs tracking-[0.24em] text-bronze">{n}</span>
-          <span className="display text-[clamp(2rem,3.2vw,2.75rem)] text-ink">{title}</span>
+          <span className="display text-title-sm text-ink">{title}</span>
         </span>
         <span className="mt-2 block pl-9 text-sm text-stone">{intro}</span>
       </legend>
@@ -299,7 +299,7 @@ function Section({ n, title, intro, hidden, children }: { n: string; title: stri
   );
 }
 
-function Field({
+export function Field({
   id,
   name,
   label,

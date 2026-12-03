@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EventCard } from "@/components/event-card";
-import { ArrowRight } from "@/components/icons";
-import { EnquiryCta } from "@/components/sections";
+import { ArrowRight, ArrowUpRight } from "@/components/icons";
+import { ContactCta } from "@/components/sections";
 import { Breadcrumbs, IllustrativeTag, Photo, Rosette } from "@/components/ui";
+import { eventGroups } from "@/content/services";
 import type { Service } from "@/content/types";
-import { site } from "@/content/site";
+import { contactHref, site } from "@/content/site";
 import { getEvents, getService, getServices } from "@/lib/cms";
-import { cn, jsonLd, pageMeta } from "@/lib/utils";
+import { cn, isLowRes, jsonLd, pageMeta } from "@/lib/utils";
 
 export async function generateStaticParams() {
   return (await getServices()).map((s) => ({ slug: s.slug }));
@@ -28,10 +29,10 @@ const crumbs = (s: Service) => [
   { href: `/services/${s.slug}`, label: s.title },
 ];
 
-function EnquireButton({ s, className }: { s: Service; className?: string }) {
+function DiscussButton({ s, className }: { s: Service; className?: string }) {
   return (
-    <Link href={`/enquire?service=${s.slug}`} className={cn("btn btn-gold rounded-full", className)}>
-      Enquire about this <ArrowRight className="size-4" />
+    <Link href={contactHref(s.slug)} className={cn("btn btn-gold rounded-full", className)}>
+      Discuss Your Event <ArrowRight className="size-4" />
     </Link>
   );
 }
@@ -50,10 +51,10 @@ function CinematicHero({ s, count }: Props) {
       <div className="container-luxe w-full pt-40 pb-16 md:pb-24">
         <Breadcrumbs items={crumbs(s)} className="animate-fade" />
         <p className="eyebrow mt-10 animate-rise">{count}</p>
-        <h1 className="display mt-5 max-w-5xl animate-rise text-[clamp(3rem,8vw,8rem)] [animation-delay:120ms]">{s.title}</h1>
+        <h1 className="display mt-5 max-w-5xl animate-rise text-display-1 [animation-delay:120ms]">{s.title}</h1>
         <div className="mt-6 flex animate-rise flex-wrap items-center gap-x-10 gap-y-6 [animation-delay:240ms]">
-          <p className="font-serif text-[clamp(1.5rem,2.6vw,2.3rem)] text-gold-light italic">{s.tagline}</p>
-          <EnquireButton s={s} />
+          <p className="font-serif text-title-xs text-gold-light italic">{s.tagline}</p>
+          <DiscussButton s={s} />
         </div>
       </div>
     </section>
@@ -73,10 +74,11 @@ function SplitHero({ s, count }: Props) {
         <div className="pt-10 pb-16 lg:w-1/2 lg:pt-44 lg:pr-16 lg:pb-24">
           <Breadcrumbs items={crumbs(s)} className="animate-fade" />
           <p className="eyebrow mt-10 animate-rise">{count}</p>
-          <h1 className="display mt-5 animate-rise text-[clamp(3rem,6.4vw,6.75rem)] [animation-delay:120ms]">{s.title}</h1>
-          <p className="mt-6 animate-rise font-serif text-[clamp(1.5rem,2.4vw,2.2rem)] text-gold-light italic [animation-delay:240ms]">{s.tagline}</p>
+          {/* Half-width column: the statement size keeps long single words ("Entertainment") inside it at every width. */}
+          <h1 className="display mt-5 animate-rise text-title-xl [animation-delay:120ms]">{s.title}</h1>
+          <p className="mt-6 animate-rise font-serif text-title-xs text-gold-light italic [animation-delay:240ms]">{s.tagline}</p>
           <p className="lead mt-6 max-w-lg animate-rise text-ivory/70 [animation-delay:320ms]">{s.idealFor}</p>
-          <EnquireButton s={s} className="mt-10 animate-rise [animation-delay:400ms]" />
+          <DiscussButton s={s} className="mt-10 animate-rise [animation-delay:400ms]" />
         </div>
       </div>
     </section>
@@ -90,18 +92,22 @@ function ArchHero({ s, count }: Props) {
       <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(45%_55%_at_50%_38%,rgb(198_166_107/0.16),transparent_70%)]" />
       <div className="container-luxe">
         <Breadcrumbs items={crumbs(s)} className="animate-fade [&_ol]:justify-center" />
-        <div className="relative mx-auto mt-12 w-full max-w-[19rem] animate-fade sm:max-w-sm lg:max-w-[25rem]">
+        {/* px, not rem, for a small original (Grandlia's own 480px photographs): rem grows on large screens. */}
+        <div className={cn("relative mx-auto mt-12 w-full max-w-[19rem] animate-fade sm:max-w-sm", isLowRes(s.cover) ? "lg:max-w-[400px]" : "lg:max-w-[25rem]")}>
           <span aria-hidden className="arch absolute -inset-3 border border-gold/30 md:-inset-4" />
           <div className="arch relative aspect-[3/4] overflow-hidden">
-            <Photo media={s.cover} fill preload quality={90} sizes="(min-width: 1024px) 25rem, 80vw" className="animate-settle object-cover" />
+            <Photo media={s.cover} fill preload quality={90} sizes="(min-width: 1920px) 21vw, (min-width: 1024px) 25rem, 80vw" className="animate-settle object-cover" />
             <div aria-hidden className="absolute inset-0 bg-linear-to-t from-ink from-10% via-ink/40 via-35% to-transparent to-65%" />
           </div>
         </div>
         <div className="relative -mt-20 md:-mt-28">
           <p className="eyebrow animate-rise">{count}</p>
-          <h1 className="display mx-auto mt-5 max-w-5xl animate-rise text-[clamp(3rem,8vw,8rem)] [animation-delay:120ms]">{s.title}</h1>
-          <p className="mt-6 animate-rise font-serif text-[clamp(1.5rem,2.6vw,2.3rem)] text-gold-light italic [animation-delay:240ms]">{s.tagline}</p>
-          {s.cover.origin === "illustrative" && <p className="mt-8 text-[0.625rem] tracking-[0.22em] text-ivory/50 uppercase">Illustrative imagery</p>}
+          <h1 className="display mx-auto mt-5 max-w-5xl animate-rise text-display-1 [animation-delay:120ms]">{s.title}</h1>
+          <p className="mt-6 animate-rise font-serif text-title-xs text-gold-light italic [animation-delay:240ms]">{s.tagline}</p>
+          <DiscussButton s={s} className="mt-10 animate-rise [animation-delay:320ms]" />
+          <p className="mt-8 text-[0.625rem] tracking-[0.22em] text-ivory/50 uppercase">
+            {s.cover.origin === "illustrative" ? "Illustrative imagery" : "Grandlia’s own photography"}
+          </p>
         </div>
       </div>
     </section>
@@ -115,12 +121,12 @@ function EditorialHero({ s, count }: Props) {
       <div className="container-luxe">
         <Breadcrumbs items={crumbs(s)} className="animate-fade" />
         <div className="mt-10 grid items-end gap-8 lg:grid-cols-12">
-          <h1 className="display animate-rise text-[clamp(3.4rem,9.5vw,9.5rem)] leading-[0.88] lg:col-span-8">{s.title}</h1>
+          <h1 className="display animate-rise text-display-1 leading-[0.88] lg:col-span-8">{s.title}</h1>
           <div className="animate-rise [animation-delay:200ms] lg:col-span-4 lg:pb-3">
             <p className="eyebrow">{count}</p>
-            <p className="mt-4 font-serif text-[clamp(1.5rem,2.2vw,2rem)] leading-snug text-gold-light italic">{s.tagline}</p>
-            <Link href={`/enquire?service=${s.slug}`} className="link-line mt-6 inline-flex items-center gap-3 text-xs font-medium tracking-[0.24em] uppercase">
-              Enquire about this <ArrowRight className="size-4" />
+            <p className="mt-4 font-serif text-title-xs leading-snug text-gold-light italic">{s.tagline}</p>
+            <Link href={contactHref(s.slug)} className="link-line link-cta mt-6">
+              Discuss Your Event <ArrowRight className="size-4" />
             </Link>
           </div>
         </div>
@@ -138,7 +144,7 @@ function EditorialHero({ s, count }: Props) {
 const MomentsTitle = ({ light, center }: { light?: boolean; center?: boolean }) => (
   <div className={cn(center && "text-center")}>
     <p className={cn("eyebrow", light && "text-bronze")}>Signature Moments</p>
-    <h2 className="display mt-6 text-[clamp(2.4rem,4.4vw,4.2rem)]">How it comes to life.</h2>
+    <h2 className="display mt-6 text-title-md">How it comes to life.</h2>
   </div>
 );
 
@@ -217,7 +223,11 @@ function RowMoments({ s }: { s: Service }) {
                 {m && (
                   <figure
                     data-unveil
-                    className={cn("arch relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden md:col-span-5 md:row-start-1 md:max-w-none lg:col-span-4", i === 0 ? "lg:col-start-2" : "md:col-start-8 lg:col-start-8")}
+                    className={cn(
+                      "arch relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden md:col-span-5 md:row-start-1 lg:col-span-4",
+                      isLowRes(m) ? "md:max-w-[480px]" : "md:max-w-none",
+                      i === 0 ? "lg:col-start-2" : "md:col-start-8 lg:col-start-8",
+                    )}
                   >
                     <Photo media={m} fill sizes="(min-width: 768px) 33vw, 90vw" className="object-cover" />
                     <IllustrativeTag media={m} />
@@ -225,7 +235,7 @@ function RowMoments({ s }: { s: Service }) {
                 )}
                 <div data-reveal className={cn("md:col-span-6 md:row-start-1", i === 0 ? "md:col-start-7" : "md:col-start-1 lg:col-start-2")}>
                   <span className="font-serif text-3xl text-bronze italic">{roman[i]}</span>
-                  <h3 className="display mt-3 text-[clamp(2.2rem,3.4vw,3.2rem)]">{mo.title}</h3>
+                  <h3 className="display mt-3 text-title-md">{mo.title}</h3>
                   <p className="mt-5 max-w-md text-lg leading-relaxed text-stone">{mo.text}</p>
                 </div>
               </div>
@@ -235,7 +245,7 @@ function RowMoments({ s }: { s: Service }) {
             <div data-reveal className="mx-auto max-w-2xl border-t border-ink/15 pt-14 text-center">
               <Rosette className="mx-auto size-9 text-bronze" />
               <p className="mt-6 font-serif text-3xl text-bronze italic">III</p>
-              <h3 className="display mt-3 text-[clamp(2.2rem,3.4vw,3.2rem)]">{last.title}</h3>
+              <h3 className="display mt-3 text-title-md">{last.title}</h3>
               <p className="mt-5 text-lg leading-relaxed text-stone">{last.text}</p>
             </div>
           )}
@@ -305,6 +315,8 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
     ...events.filter((e) => e.service !== slug && e.group === service.group),
     ...events.filter((e) => e.group !== service.group),
   ].slice(0, 2);
+  const siblings = services.filter((s) => s.group === service.group && s.slug !== slug);
+  const family = eventGroups.find((g) => g.id === service.group)?.label ?? "";
   const prev = services[(index - 1 + services.length) % services.length];
   const next = services[(index + 1) % services.length];
   const count = `Service ${String(index + 1).padStart(2, "0")} / ${String(services.length).padStart(2, "0")}`;
@@ -333,7 +345,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
         <div className="container-luxe grid gap-14 lg:grid-cols-12 lg:gap-20">
           <div className="lg:col-span-7">
             <Rosette data-reveal className="size-9 text-bronze" />
-            <p data-reveal className="display mt-8 text-[clamp(1.9rem,3.3vw,3rem)] leading-tight">
+            <p data-reveal className="display mt-8 text-title-md leading-tight">
               {service.description}
             </p>
           </div>
@@ -351,9 +363,6 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
               <span className="eyebrow mr-3 text-bronze">Ideal for</span>
               {service.idealFor}
             </p>
-            <Link href={`/enquire?service=${slug}`} className="btn btn-ink mt-10 rounded-full">
-              Start your enquiry <ArrowRight className="size-4" />
-            </Link>
           </div>
         </div>
       </section>
@@ -366,21 +375,42 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className="eyebrow text-bronze">From the Portfolio</p>
-              <h2 className="display mt-5 text-[clamp(2.4rem,4.4vw,4rem)]">Related stories</h2>
+              <h2 className="display mt-5 text-title-md">Related stories</h2>
             </div>
             <Link href="/portfolio" className="btn btn-line-ink rounded-full">
               View Portfolio
             </Link>
           </div>
-          <ul className="mt-14 grid gap-6 md:grid-cols-2">
+          <ul className="mt-14 grid gap-x-8 gap-y-14 md:grid-cols-2">
             {related.map((e) => (
               <li key={e.slug}>
-                <EventCard event={e} label={labels[e.service]} />
+                <EventCard event={e} label={labels[e.service]} tone="light" />
               </li>
             ))}
           </ul>
         </div>
       </section>
+
+      {/* Related services: the rest of this family, as a typographic row (the page is already rich in imagery) */}
+      {siblings.length > 0 && (
+        <section aria-labelledby="related-services" className="border-t border-ink/10 bg-ivory py-16 text-ink md:py-20">
+          <div className="container-luxe grid gap-6 lg:grid-cols-12 lg:items-baseline">
+            <h2 id="related-services" className="eyebrow text-bronze lg:col-span-3">
+              More in {family}
+            </h2>
+            <ul className="flex flex-wrap gap-x-10 gap-y-3 lg:col-span-9">
+              {siblings.map((s) => (
+                <li key={s.slug}>
+                  <Link href={`/services/${s.slug}`} className="tap group inline-flex items-baseline gap-3">
+                    <span className="display text-title-xs transition-colors group-hover:text-bronze">{s.title}</span>
+                    <ArrowUpRight className="size-4 text-bronze transition-transform duration-500 group-hover:rotate-45" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* Previous / next service */}
       <nav aria-label="More services" className="grid border-t border-ink/10 bg-ivory text-ink md:grid-cols-2">
@@ -393,24 +423,27 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
             href={`/services/${s.slug}`}
             className={cn("group relative isolate flex min-h-64 flex-col justify-end overflow-hidden p-8 md:p-12", i === 1 && "md:items-end md:text-right")}
           >
-            <Photo
-              media={s.cover}
-              alt=""
-              fill
-              sizes="50vw"
-              placeholder="empty"
-              className="-z-10 object-cover opacity-0 transition-opacity duration-700 group-hover:opacity-100 group-focus-visible:opacity-100"
-            />
+            {/* Hover backdrop at half the screen width: only from photographs large enough to fill it. */}
+            {!isLowRes(s.cover) && (
+              <Photo
+                media={s.cover}
+                alt=""
+                fill
+                sizes="50vw"
+                placeholder="empty"
+                className="-z-10 object-cover opacity-0 transition-opacity duration-700 group-hover:opacity-100 group-focus-visible:opacity-100"
+              />
+            )}
             <span aria-hidden className="absolute inset-0 -z-10 bg-ink/0 transition-colors duration-700 group-hover:bg-ink/55 group-focus-visible:bg-ink/55" />
             <span className="eyebrow text-bronze transition-colors group-hover:text-gold group-focus-visible:text-gold">{label}</span>
-            <span className="display mt-3 text-[clamp(2rem,3.4vw,3.2rem)] transition-colors group-hover:text-ivory group-focus-visible:text-ivory">
+            <span className="display mt-3 text-title-md transition-colors group-hover:text-ivory group-focus-visible:text-ivory">
               {s.title}
             </span>
           </Link>
         ))}
       </nav>
 
-      <EnquiryCta title="Your occasion, imagined with Grandlia." service={slug} />
+      <ContactCta title="Your occasion, imagined with Grandlia." service={slug} />
     </>
   );
 }

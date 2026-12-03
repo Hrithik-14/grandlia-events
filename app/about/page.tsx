@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { EnquiryCta, Process } from "@/components/sections";
-import { IllustrativeTag, PageHero, Photo, Plate, Rosette, SampleBadge, SectionIntro } from "@/components/ui";
+import { ContactCta } from "@/components/sections";
+import { IllustrativeTag, PageHero, Photo, Rosette, SectionIntro } from "@/components/ui";
 import { media } from "@/content/media";
 import { eventGroups } from "@/content/services";
 import { getServices } from "@/lib/cms";
@@ -9,7 +9,7 @@ import { pageMeta } from "@/lib/utils";
 export const metadata = pageMeta({
   title: "About",
   description:
-    "Grandlia is an event house for weddings, private celebrations and brand experiences, built on one belief: the moments that matter most deserve to be imagined boldly and delivered flawlessly.",
+    "Grandlia is an event house for weddings, entertainment, brand experiences and private celebrations, built on one belief: the moments that matter most deserve to be imagined boldly and delivered flawlessly.",
   path: "/about",
 });
 
@@ -30,7 +30,7 @@ const capabilities = [
 const expertiseImages = {
   weddings: media.weddingGardenNight,
   celebrations: media.birthdayGold,
-  corporate: media.launchHaze,
+  corporate: media.corporateAuditorium,
   entertainment: media.djStage,
 };
 
@@ -39,6 +39,7 @@ export default async function AboutPage() {
   return (
     <>
       <PageHero
+        brand
         eyebrow="About Grandlia"
         crumbs={[{ href: "/about", label: "About" }]}
         title={
@@ -53,7 +54,7 @@ export default async function AboutPage() {
       <section className="section bg-ivory text-ink">
         <div className="container-luxe grid items-center gap-14 lg:grid-cols-12 lg:gap-20">
           {/* Capped at the photo's native 480px width so it is never upscaled. */}
-          <figure data-reveal className="mx-auto w-full max-w-[30rem] lg:col-span-5">
+          <figure data-reveal className="mx-auto w-full max-w-[480px] lg:col-span-5">
             <div className="relative aspect-[3/4] overflow-hidden">
               <Photo media={media.unveilingMoment} fill quality={90} sizes="(min-width: 1024px) 34vw, 90vw" className="object-cover" />
             </div>
@@ -61,7 +62,7 @@ export default async function AboutPage() {
           </figure>
           <div className="lg:col-span-6 lg:col-start-7">
             <p className="eyebrow text-bronze">Our Story</p>
-            <h2 className="display mt-6 text-[clamp(2.6rem,4.6vw,4.5rem)]">Celebrations as beautiful as your dream.</h2>
+            <h2 className="display mt-6 text-title-lg">Celebrations as beautiful as your dream.</h2>
             <div className="mt-8 space-y-5 text-lg leading-relaxed text-stone">
               <p>
                 Grandlia exists to keep one simple promise: to make every celebration as beautiful as the dream behind it.
@@ -71,13 +72,7 @@ export default async function AboutPage() {
                 team for families, founders and brands who expect more than decoration, in India and around the world.
               </p>
             </div>
-            <div className="mt-10 border border-dashed border-bronze/40 p-6">
-              <SampleBadge className="text-bronze">Content to be supplied</SampleBadge>
-              <p className="mt-4 text-sm leading-relaxed text-stone">
-                Grandlia&rsquo;s founding story, milestones and the people behind the name will be told here, in their own
-                words.
-              </p>
-            </div>
+            {/* TODO(client): founding story and milestones, in Grandlia's own words, go here once supplied. */}
           </div>
         </div>
       </section>
@@ -97,7 +92,7 @@ export default async function AboutPage() {
           ].map((item, i) => (
             <div key={item.label} data-reveal className={i === 1 ? "md:border-l md:border-gold/20 md:pl-16" : "md:pr-16"}>
               <p className="eyebrow">{item.label}</p>
-              <p className="display mt-8 text-[clamp(2rem,3.4vw,3.1rem)] leading-tight">{item.text}</p>
+              <p className="display mt-8 text-title-md leading-tight">{item.text}</p>
             </div>
           ))}
         </div>
@@ -128,24 +123,24 @@ export default async function AboutPage() {
               Weddings, private celebrations, brand events and nights of entertainment, each with its own language, all delivered by one team.
             </p>
           </div>
-          <ul className="mt-16 grid gap-3 sm:grid-cols-2 lg:flex lg:h-[36rem]">
+          <ul className="mt-16 grid gap-3 sm:grid-cols-2 xl:flex xl:h-[36rem]">
             {eventGroups.map((g) => {
               const m = expertiseImages[g.id];
               return (
                 <li
                   key={g.id}
-                  className="group relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden p-7 transition-[flex-grow] duration-1000 ease-luxe lg:min-h-0 lg:flex-1 lg:hover:flex-[1.7] lg:focus-within:flex-[1.7]"
+                  className="group relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden p-7 transition-[flex-grow] duration-1000 ease-luxe xl:min-h-0 xl:flex-1 xl:hover:flex-[1.7] xl:focus-within:flex-[1.7]"
                 >
-                  <Photo media={m} fill sizes="(min-width: 1024px) 34vw, (min-width: 640px) 50vw, 100vw" className="-z-10 object-cover transition-transform duration-1400 ease-luxe group-hover:scale-105" />
+                  <Photo media={m} fill sizes="(min-width: 1280px) 34vw, (min-width: 640px) 50vw, 100vw" className="-z-10 object-cover transition-transform duration-1400 ease-luxe group-hover:scale-105" />
                   <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/60 to-ink/10" />
                   <IllustrativeTag media={m} className="top-4 right-4 bottom-auto left-auto" />
-                  <h3 className="display text-[clamp(2rem,2.6vw,2.6rem)]">{g.label}</h3>
+                  <h3 className="display text-title-sm">{g.title}</h3>
                   <ul className="mt-5 space-y-2 border-t border-gold/30 pt-5">
                     {services
                       .filter((s) => s.group === g.id)
                       .map((s) => (
                         <li key={s.slug}>
-                          <Link href={`/services/${s.slug}`} className="text-sm text-ivory/80 transition-colors hover:text-gold-light">
+                          <Link href={`/services/${s.slug}`} className="tap text-sm text-ivory/80 transition-colors hover:text-gold-light">
                             {s.title}
                           </Link>
                         </li>
@@ -155,29 +150,6 @@ export default async function AboutPage() {
               );
             })}
           </ul>
-        </div>
-      </section>
-
-      {/* Creativity & execution */}
-      <section className="section bg-ivory text-ink">
-        <div className="container-luxe">
-          <div className="grid items-end gap-10 lg:grid-cols-12">
-            <SectionIntro
-              tone="light"
-              eyebrow="Creativity & Execution"
-              title={
-                <>
-                  Imagined with artistry. <em className="text-bronze">Delivered with precision.</em>
-                </>
-              }
-              className="lg:col-span-8"
-            />
-            <p className="lead text-stone lg:col-span-4">
-              Great ideas are only half of an extraordinary event. The other half is the discipline to deliver them exactly as
-              imagined.
-            </p>
-          </div>
-          <Process className="mt-16" />
         </div>
       </section>
 
@@ -207,29 +179,9 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* People */}
-      <section className="section bg-charcoal">
-        <div className="container-luxe grid items-end gap-14 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <SectionIntro
-              eyebrow="The People"
-              title="The team behind the name."
-              lead="Portraits and profiles of Grandlia's founders and team will appear here, introduced in their own words."
-            />
-            <SampleBadge className="mt-8 text-mist">Content to be supplied</SampleBadge>
-          </div>
-          <ul className="grid grid-cols-3 gap-3 md:gap-5 lg:col-span-6 lg:col-start-7">
-            {[1, 2, 3].map((n) => (
-              <li key={n} data-reveal style={{ animationDelay: `${n * 80}ms` }}>
-                <Plate note="Portrait" className="aspect-[3/4]" />
-                <p className="mt-4 text-[0.625rem] tracking-[0.2em] text-mist uppercase">Name · Role</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {/* TODO(client): a "The people" section (founders and team: portraits, names, roles) once Grandlia supplies them. */}
 
-      <EnquiryCta title="Your celebration starts with a conversation." />
+      <ContactCta title="Your celebration starts with a conversation." />
     </>
   );
 }

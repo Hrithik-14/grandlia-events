@@ -7,8 +7,9 @@ import type { ClientExperience } from "./types";
  * Add a real client only once Grandlia confirms the relationship and the brand approves publication:
  * set status "verified" and supply the logo, event photography and portfolio entry.
  * Until then use status "pending" (stored, never shown).
+ * Verified entries appear in a "Selected Clients" section on the home page (there is no separate Clients page).
  *
- * TODO(client): replace the SAMPLE entries below with verified clients.
+ * TODO(client): replace the SAMPLE entries below (kept as a template, never shown) with verified clients.
  */
 const sample = { brand: "Client brand", location: "Sample location", active: true, status: "sample" } as const;
 

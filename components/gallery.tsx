@@ -41,7 +41,7 @@ export function Gallery({ images, title }: { images: Media[]; title: string }) {
                 media={m}
                 fill
                 quality={m.origin === "grandlia" ? 90 : undefined}
-                sizes="(min-width: 1024px) 30rem, 50vw"
+                sizes="(min-width: 1920px) 27vw, (min-width: 1024px) 30rem, 50vw"
                 className="object-cover transition-transform duration-1400 ease-luxe group-hover:scale-105"
               />
               <IllustrativeTag media={m} />

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "@/components/icons";
-import { ArticleRow, EnquiryCta } from "@/components/sections";
+import { JournalIndex } from "@/components/journal-index";
+import { ContactCta } from "@/components/sections";
 import { PageHero, Photo, Plate, SampleBadge } from "@/components/ui";
 import { getArticles } from "@/lib/cms";
 import { formatDate, pageMeta, readingMinutes } from "@/lib/utils";
@@ -14,7 +15,6 @@ export const metadata = pageMeta({
 export default async function JournalPage() {
   const articles = await getArticles();
   const featured = articles.find((a) => a.featured) ?? articles[0];
-  const rest = articles.filter((a) => a !== featured);
 
   return (
     <>
@@ -37,7 +37,7 @@ export default async function JournalPage() {
                 href={`/journal/${featured.slug}`}
                 tabIndex={-1}
                 aria-hidden
-                className="relative mx-auto block aspect-[4/5] w-full max-w-[30rem] overflow-hidden bg-charcoal lg:col-span-5"
+                className="relative mx-auto block aspect-[4/5] w-full max-w-[480px] overflow-hidden bg-charcoal lg:col-span-5"
               >
                 {featured.cover ? (
                   <Photo
@@ -55,7 +55,7 @@ export default async function JournalPage() {
                 <p className="eyebrow text-bronze">
                   Featured · {featured.category} · <time dateTime={featured.publishedAt}>{formatDate(featured.publishedAt)}</time>
                 </p>
-                <h2 className="display mt-6 text-[clamp(2.6rem,4.8vw,4.6rem)]">
+                <h2 className="display mt-6 text-title-lg">
                   <Link href={`/journal/${featured.slug}`} className="transition-colors hover:text-bronze">
                     {featured.title}
                   </Link>
@@ -64,7 +64,7 @@ export default async function JournalPage() {
                 <div className="mt-10 flex flex-wrap items-center gap-6">
                   <Link
                     href={`/journal/${featured.slug}`}
-                    className="link-line inline-flex items-center gap-3 text-xs font-medium tracking-[0.24em] uppercase"
+                    className="link-line link-cta"
                   >
                     Read the story <ArrowRight className="size-4" />
                   </Link>
@@ -75,22 +75,14 @@ export default async function JournalPage() {
             </article>
           )}
 
-          {/* Editorial index: text-led rows in two columns rather than another card grid. */}
+          {/* Editorial index with category navigation: text-led rows rather than another card grid. */}
           <div className="mt-24 md:mt-32">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 pb-6">
-              <h2 className="display text-[clamp(2.2rem,3.6vw,3.4rem)]">Latest stories</h2>
-              <p className="text-xs font-medium tracking-[0.22em] text-stone uppercase">{[...new Set(articles.map((a) => a.category))].join(" · ")}</p>
-            </div>
-            <div className="grid gap-x-16 md:grid-cols-2">
-              {rest.map((a) => (
-                <ArticleRow key={a.slug} article={a} />
-              ))}
-            </div>
+            <JournalIndex articles={articles} featuredSlug={featured?.slug} />
           </div>
         </div>
       </section>
 
-      <EnquiryCta />
+      <ContactCta />
     </>
   );
 }

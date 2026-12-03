@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check": "node --experimental-strip-types --no-warnings scripts/check-enquiry.mjs"
+    "check": "node --experimental-strip-types --no-warnings scripts/check-enquiry.mjs && node --experimental-strip-types --no-warnings scripts/check-seo.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

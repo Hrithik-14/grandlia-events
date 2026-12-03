@@ -19,6 +19,12 @@ export const ChevronLeft = (p: P) => (
 export const ChevronRight = (p: P) => (
   <svg {...base} {...p}><path d="m9 5 7 7-7 7" /></svg>
 );
+export const ChevronDown = (p: P) => (
+  <svg {...base} {...p}><path d="m5 9 7 7 7-7" /></svg>
+);
+export const Play = (p: P) => (
+  <svg {...base} {...p}><path d="M7 4.5v15L19.5 12z" fill="currentColor" /></svg>
+);
 export const Close = (p: P) => (
   <svg {...base} {...p}><path d="M5 5l14 14M19 5 5 19" /></svg>
 );

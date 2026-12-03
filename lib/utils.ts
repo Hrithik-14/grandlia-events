@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { Article, Media } from "@/content/types";
 import { site } from "@/content/site";
+import { metaDescription } from "./seo";
 
 export const cn = (...classes: (string | false | null | undefined)[]) => classes.filter(Boolean).join(" ");
 
@@ -14,6 +15,12 @@ export const isLandscape = (m: Media) => (typeof m.src === "object" ? m.src.widt
 
 export const formatDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+/** 74 → "1:14" */
+export const formatDuration = (seconds: number) => {
+  const s = Math.round(seconds);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
 
 export function readingMinutes(article: Article) {
   const words = article.body.reduce((n, b) => n + b.text.split(/\s+/).length, 0);
@@ -38,6 +45,7 @@ export function pageMeta({
   ownImage?: boolean;
 }): Metadata {
   const images = ownImage ? {} : { images: [shareImage] };
+  description = metaDescription(description);
   return {
     title,
     description,

@@ -610,5 +610,19 @@
     "source": "wordpress",
     "license": "CC0 1.0",
     "url": "https://wordpress.org/photos/photo/6656adafb8/"
+  },
+  "underwaterFireworksFilm": {
+    "file": "media/illustrative/video/underwater-fireworks.mp4",
+    "poster": "media/illustrative/video/underwater-fireworks-poster.jpg",
+    "category": "video",
+    "alt": "Golden fireworks bursting low over the sea at night, watched by a crowd on the shore",
+    "width": 1280,
+    "height": 720,
+    "duration": 24.4,
+    "title": "Kamakura underwater fireworks 2 (re-encoded to H.264 MP4, 30 fps, CRF 28; poster is a frame at 4.2 s)",
+    "creator": "Yoshi Canopus",
+    "source": "wikimedia",
+    "license": "CC0 1.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Kamakura_underwater_fireworks_2.webm"
   }
 }

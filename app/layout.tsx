@@ -3,7 +3,13 @@ import { Cormorant_Garamond, Jost } from "next/font/google";
 import { ViewTransition } from "react";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
-import { site } from "@/content/site";
+import { QuickContact } from "@/components/quick-contact";
+import { RentalsFooter, RentalsHeader, rentalsHello } from "@/components/rentals";
+import { Chrome } from "@/components/site-chrome";
+import { media } from "@/content/media";
+import { eventGroups } from "@/content/services";
+import { site, whatsappHref } from "@/content/site";
+import { getServices } from "@/lib/cms";
 import "./globals.css";
 
 const serif = Cormorant_Garamond({
@@ -33,18 +39,25 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Only what the navigation shows is sent to the (client) header, not the whole content library.
+  const services = (await getServices()).map(({ slug, title, tagline, group }) => ({ slug, title, tagline, group }));
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${serif.variable} ${sans.variable}`}>
       <body className="flex min-h-svh flex-col">
-        <Header />
+        <Chrome
+          events={<Header services={services} groups={eventGroups} menuFeature={media.menuFeature} servicesFeature={media.destinationGarden} />}
+          rentals={<RentalsHeader />}
+        />
         <main id="main" className="flex-1">
           {/* Route changes cross-fade with a gentle rise (Chromium/Safari; instant elsewhere). */}
           <ViewTransition default="none" update="page">
             {children}
           </ViewTransition>
         </main>
-        <Footer />
+        <Chrome events={<Footer />} rentals={<RentalsFooter />} />
+        {/* Persistent WhatsApp contact (proposal: WhatsApp and click-to-call on every page). */}
+        <Chrome events={<QuickContact href={whatsappHref()} />} rentals={<QuickContact href={whatsappHref(rentalsHello)} />} />
       </body>
     </html>
   );

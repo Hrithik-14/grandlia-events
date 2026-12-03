@@ -1,7 +1,7 @@
 import { media as m } from "./media";
 import type { EventGroup, Service } from "./types";
 
-/* Proposed service categories and copy — for client review and easy editing. Imagery is illustrative. */
+/* Proposed service categories and copy — for client review and easy editing. Imagery is illustrative. Ordered by family (see eventGroups). */
 export const services: Service[] = [
   {
     slug: "luxury-weddings",
@@ -94,40 +94,41 @@ export const services: Service[] = [
     gallery: [m.preweddingShells, m.preweddingHenna],
   },
   {
-    slug: "birthday-celebrations",
-    title: "Birthday Celebrations",
-    tagline: "Milestones worth remembering.",
+    slug: "entertainment-events",
+    title: "Entertainment Events",
+    tagline: "Live, loud and beautifully produced.",
     description:
-      "From a first birthday to a landmark fiftieth, we design birthdays with imagination and polish: immersive worlds, characters and entertainment for the young, and refined evenings for the young at heart.",
-    highlights: ["Themed concepts and immersive décor", "Characters, entertainment and activities", "Cake, dessert and table styling", "A guest experience for every age"],
+      "Concerts, Malayalam music shows, music festivals and artist and celebrity performances, produced with the same care as a ceremony. Stage, sound, light and crowd flow are engineered for energy and managed for safety.",
+    highlights: ["Artist and performer coordination", "Stage, sound and lighting design", "Audience flow and safety planning", "Hospitality for artists and guests"],
     moments: [
-      { title: "The world", text: "A complete theme that carries from the entrance to the cake table, imagined in palette, texture and story." },
-      { title: "The wonder", text: "Characters, surprises and activities that keep young guests delighted and parents relaxed." },
-      { title: "The keepsake", text: "Photo moments and details designed to become the images a family treasures for decades." },
+      { title: "The stage", text: "Truss, screens and light designed as a set, not an afterthought." },
+      { title: "The sound", text: "Audio planned for the venue, the audience and the neighbours." },
+      { title: "The crowd", text: "Entry, viewing and exit designed so energy stays high and everyone stays safe." },
     ],
-    idealFor: "First birthdays, milestone birthdays and surprises.",
-    group: "celebrations",
+    idealFor: "Concerts, Malayalam music shows, music festivals and artist appearances.",
+    group: "entertainment",
     layout: "split",
-    cover: m.birthdayGold,
-    gallery: [m.birthdayCake, m.menuFeature, m.birthdayBalloons],
+    cover: m.entertainmentStageLights,
+    // The arena frame is the cover of the live-music portfolio sample shown in this page's related stories.
+    gallery: [m.launchSpotlight, m.entertainmentCrowd, m.djStage],
   },
   {
-    slug: "private-celebrations",
-    title: "Private Celebrations",
-    tagline: "Intimate by design.",
+    slug: "dj-nights",
+    title: "DJ Nights",
+    tagline: "When the night takes over.",
     description:
-      "Anniversaries, homecomings, reunions and private dinners: gatherings where the guest list is short and the expectations are high. We create rooms that feel personal, with service that is discreet, warm and precise.",
-    highlights: ["Private dining and soirées", "Anniversaries and family milestones", "Home and estate celebrations", "Discreet, confidential planning"],
+      "After-parties and DJ nights that feel like the best club in the city, built for one night only. Booth, lighting, sound and the guest list are curated so the dance floor fills and stays full.",
+    highlights: ["DJ curation and music direction", "Booth, dance floor and lighting design", "Effects, haze and moments of surprise", "Late-night food and hospitality"],
     moments: [
-      { title: "The table", text: "Linen, candlelight, flowers and place settings composed as carefully as a room in a fine hotel." },
-      { title: "The service", text: "Hospitality that is present when needed and invisible when not." },
-      { title: "The privacy", text: "Confidential planning, careful guest management and suppliers chosen for their discretion." },
+      { title: "The booth", text: "A DJ setup designed as the centrepiece of the room, not tucked into a corner." },
+      { title: "The light", text: "Beams, washes and effects that answer the music and change with the night." },
+      { title: "The peak", text: "A planned high point, from confetti to cold sparks, timed to the right track." },
     ],
-    idealFor: "Hosts who value privacy as much as beauty.",
-    group: "celebrations",
-    layout: "arch",
-    cover: m.privateCandlelight,
-    gallery: [m.privateCandelabra, m.privateCandles],
+    idealFor: "After-parties, music parties, sangeet nights and private celebrations.",
+    group: "entertainment",
+    layout: "editorial",
+    cover: m.djBooth,
+    gallery: [m.djLights, m.djStage],
   },
   {
     slug: "corporate-events",
@@ -152,8 +153,8 @@ export const services: Service[] = [
     title: "Product Launches & Unveilings",
     tagline: "Moments made to be shared.",
     description:
-      "A launch has one chance to land. We choreograph reveals, from brand unveilings to luxury handovers, with staging, timing and atmosphere designed to be felt in the room and seen far beyond it.",
-    highlights: ["Reveal choreography and staging", "Brand activations and experiential sets", "Media and content moments", "Special effects coordination"],
+      "A launch has one chance to land. We choreograph reveals, from brand unveilings and car reveals to luxury handovers, with staging, timing and atmosphere designed to be felt in the room and seen far beyond it.",
+    highlights: ["Product and car reveal choreography", "Brand activations and experiential sets", "Media and content moments", "Special effects coordination"],
     moments: [
       { title: "The anticipation", text: "Arrival, music and light that build quietly toward a single moment." },
       { title: "The reveal", text: "One gesture, rehearsed until it feels effortless: a drape, a beam of light, a curtain of smoke." },
@@ -161,45 +162,48 @@ export const services: Service[] = [
     ],
     idealFor: "Brands, showrooms and founders with news to share.",
     group: "corporate",
-    layout: "cinematic",
-    cover: m.launchSpotlight,
-    gallery: [m.launchHaze, m.unveilingDrape],
+    // Grandlia's own unveiling (a real launch) instead of concert stock; arch frames keep the 480px originals at native size.
+    layout: "arch",
+    // Cover differs from the unveiling event's own cover, which appears in this page's related stories.
+    cover: m.unveilingMoment,
+    gallery: [m.unveilingDrape, m.unveilingGuests],
   },
   {
-    slug: "entertainment-events",
-    title: "Entertainment Events",
-    tagline: "Live, loud and beautifully produced.",
+    slug: "birthday-celebrations",
+    title: "Birthday Celebrations",
+    tagline: "Milestones worth remembering.",
     description:
-      "Concerts, artist performances and live shows produced with the same care as a ceremony. Stage, sound, light and crowd flow are engineered for energy and managed for safety.",
-    highlights: ["Artist and performer coordination", "Stage, sound and lighting design", "Audience flow and safety planning", "Hospitality for artists and guests"],
+      "From a first birthday to a landmark fiftieth, we design birthdays with imagination and polish: immersive worlds, characters and entertainment for the young, and refined evenings for the young at heart.",
+    highlights: ["Themed concepts and immersive décor", "Characters, entertainment and activities", "Cake, dessert and table styling", "A guest experience for every age"],
     moments: [
-      { title: "The stage", text: "Truss, screens and light designed as a set, not an afterthought." },
-      { title: "The sound", text: "Audio planned for the venue, the audience and the neighbours." },
-      { title: "The crowd", text: "Entry, viewing and exit designed so energy stays high and everyone stays safe." },
+      { title: "The world", text: "A complete theme that carries from the entrance to the cake table, imagined in palette, texture and story." },
+      { title: "The wonder", text: "Characters, surprises and activities that keep young guests delighted and parents relaxed." },
+      { title: "The keepsake", text: "Photo moments and details designed to become the images a family treasures for decades." },
     ],
-    idealFor: "Concerts, live shows and artist appearances.",
-    group: "entertainment",
+    idealFor: "First birthdays, milestone birthdays and surprises.",
+    group: "celebrations",
     layout: "split",
-    cover: m.entertainmentStageLights,
-    gallery: [m.entertainmentConcert, m.entertainmentCrowd, m.djStage],
+    cover: m.birthdayCake,
+    gallery: [m.birthdayGold, m.menuFeature, m.birthdayBalloons],
   },
   {
-    slug: "dj-nights",
-    title: "DJ Nights",
-    tagline: "When the night takes over.",
+    slug: "private-celebrations",
+    title: "Private Celebrations",
+    tagline: "Intimate by design.",
     description:
-      "After-parties and DJ nights that feel like the best club in the city, built for one night only. Booth, lighting, sound and the guest list are curated so the dance floor fills and stays full.",
-    highlights: ["DJ curation and music direction", "Booth, dance floor and lighting design", "Effects, haze and moments of surprise", "Late-night food and hospitality"],
+      "Anniversaries, private parties, homecomings, reunions and private dinners: gatherings where the guest list is short and the expectations are high. We create rooms that feel personal, with service that is discreet, warm and precise.",
+    highlights: ["Private dining and soirées", "Anniversaries and family milestones", "Home and estate celebrations", "Discreet, confidential planning"],
     moments: [
-      { title: "The booth", text: "A DJ setup designed as the centrepiece of the room, not tucked into a corner." },
-      { title: "The light", text: "Beams, washes and effects that answer the music and change with the night." },
-      { title: "The peak", text: "A planned high point, from confetti to cold sparks, timed to the right track." },
+      { title: "The table", text: "Linen, candlelight, flowers and place settings composed as carefully as a room in a fine hotel." },
+      { title: "The service", text: "Hospitality that is present when needed and invisible when not." },
+      { title: "The privacy", text: "Confidential planning, careful guest management and suppliers chosen for their discretion." },
     ],
-    idealFor: "After-parties, sangeet nights and private celebrations.",
-    group: "entertainment",
-    layout: "editorial",
-    cover: m.djBooth,
-    gallery: [m.djLights, m.djStage],
+    idealFor: "Hosts who value privacy as much as beauty.",
+    group: "celebrations",
+    layout: "arch",
+    // A candlelit dinner reads as a private celebration; the 1024px frame suits the arch layout (shown at or below native size).
+    cover: m.privateCandles,
+    gallery: [m.privateCandelabra, m.privateCandlelight],
   },
   {
     slug: "special-experiences",
@@ -207,7 +211,7 @@ export const services: Service[] = [
     tagline: "For everything never done before.",
     description:
       "Some ideas do not fit a category: a surprise proposal, a milestone handover, a bespoke reveal for someone who has everything. Bring us the idea and we will find the way to make it real.",
-    highlights: ["Surprise proposals and reveals", "Milestone and achievement celebrations", "Bespoke concepts and installations", "Curated décor and event rentals"],
+    highlights: ["Surprise proposals and reveals", "Milestone and achievement celebrations", "Bespoke concepts and installations", "Décor and pieces from Grandlia Rentals"],
     moments: [
       { title: "The idea", text: "We start with what would make the moment unforgettable for one particular person." },
       { title: "The secret", text: "Surprises planned with discretion, so the only person who does not know is the one who should not." },
@@ -221,9 +225,29 @@ export const services: Service[] = [
   },
 ];
 
-export const eventGroups: { id: EventGroup; label: string }[] = [
-  { id: "weddings", label: "Weddings" },
-  { id: "celebrations", label: "Celebrations" },
-  { id: "corporate", label: "Corporate & Launches" },
-  { id: "entertainment", label: "Entertainment" },
+/** Previous Events (portfolio) filter: each category is a set of services, so an event's category follows its service. */
+export const portfolioCategories: { id: string; label: string; services: string[] }[] = [
+  { id: "weddings", label: "Weddings", services: ["luxury-weddings", "engagement-celebrations", "haldi-celebrations", "pre-wedding-events"] },
+  { id: "destination", label: "Destination Weddings", services: ["destination-weddings"] },
+  { id: "corporate", label: "Corporate Events", services: ["corporate-events"] },
+  { id: "launches", label: "Product Launches", services: ["product-launches"] },
+  { id: "private", label: "Private Celebrations", services: ["birthday-celebrations", "private-celebrations"] },
+  { id: "entertainment", label: "Entertainment & Special Events", services: ["entertainment-events", "dj-nights", "special-experiences"] },
+];
+
+/**
+ * Service families in display order (proposed grouping, for Grandlia's approval).
+ * label: short form for menus and eyebrows; title and intro: family headings on the services page.
+ */
+export const eventGroups: { id: EventGroup; label: string; title: string; intro: string }[] = [
+  { id: "weddings", label: "Weddings", title: "Wedding Experiences", intro: "Luxury and destination weddings, engagements, haldi and the celebrations before the vows." },
+  {
+    id: "entertainment",
+    label: "Entertainment & Live",
+    title: "Entertainment & Live Experiences",
+    intro: "DJ nights, music parties, concerts, Malayalam music shows and artist performances, produced for energy and managed for safety.",
+  },
+  { id: "corporate", label: "Corporate & Brand", title: "Corporate & Brand Experiences", intro: "Conferences, award nights, product launches, car reveals and brand activations, delivered with polish." },
+  // Short label "Celebrations": "Private Celebrations" is also the name of a service in this family.
+  { id: "celebrations", label: "Celebrations", title: "Private & Personal Celebrations", intro: "Birthdays, anniversaries, private parties and the surprises that fit no category." },
 ];

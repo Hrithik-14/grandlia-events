@@ -58,6 +58,7 @@ import specialFireworksImg from "@/public/media/illustrative/special/specialFire
 import specialFountainsImg from "@/public/media/illustrative/special/specialFountains.jpg";
 import specialLightTunnelImg from "@/public/media/illustrative/special/specialLightTunnel.jpg";
 import specialSparklersImg from "@/public/media/illustrative/special/specialSparklers.jpg";
+import fireworksFilmPosterImg from "@/public/media/illustrative/video/underwater-fireworks-poster.jpg";
 import venuePalaceHallImg from "@/public/media/illustrative/venues/venuePalaceHall.jpg";
 import weddingFloralArchImg from "@/public/media/illustrative/weddings/weddingFloralArch.jpg";
 import weddingGardenNightImg from "@/public/media/illustrative/weddings/weddingGardenNight.jpg";
@@ -123,6 +124,8 @@ export const media = {
   specialFireworks: stock(specialFireworksImg, "media/illustrative/special/specialFireworks.jpg", "Golden fireworks bursting across the night sky", "Aaron Jorbin", "wordpress", "CC0 1.0", "https://wordpress.org/photos/photo/536689575c/"),
   specialFountains: stock(specialFountainsImg, "media/illustrative/special/specialFountains.jpg", "A fountain of sparks rising into the night", "arisepeter", "wordpress", "CC0 1.0", "https://wordpress.org/photos/photo/42365be422/"),
   specialLightTunnel: stock(specialLightTunnelImg, "media/illustrative/special/specialLightTunnel.jpg", "A tunnel of fairy lights over a red carpet entrance at night", "bezils", "wordpress", "CC0 1.0", "https://wordpress.org/photos/photo/859694919e/"),
+  /** Poster frame of the illustrative highlight film (same source and licence as the film). */
+  fireworksFilmPoster: stock(fireworksFilmPosterImg, "media/illustrative/video/underwater-fireworks-poster.jpg", "Golden fireworks bursting low over the sea at night, watched by a crowd on the shore", "Yoshi Canopus", "wikimedia", "CC0 1.0", "https://commons.wikimedia.org/wiki/File:Kamakura_underwater_fireworks_2.webm"),
   specialSparklers: stock(specialSparklersImg, "media/illustrative/special/specialSparklers.jpg", "A hand holding a bright sparkler in the dark", "mdburnette", "wordpress", "CC0 1.0", "https://wordpress.org/photos/photo/45362040ee/"),
   venuePalaceHall: stock(venuePalaceHallImg, "media/illustrative/venues/venuePalaceHall.jpg", "A grand hall with an ornate ceiling, arched windows and chandeliers", "Chetan Prajapati", "wordpress", "CC0 1.0", "https://wordpress.org/photos/photo/9865c3f579/"),
   weddingFloralArch: stock(weddingFloralArchImg, "media/illustrative/weddings/weddingFloralArch.jpg", "A wedding stage with a floral arch, tufted sofa and soft white drapes", "Sharankrishna VP", "wordpress", "CC0 1.0", "https://wordpress.org/photos/photo/7256540432/"),

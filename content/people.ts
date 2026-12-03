@@ -1,3 +1,4 @@
+import { media as m } from "./media";
 import type { Partner, PartnerGroup, Testimonial } from "./types";
 
 /*
@@ -26,6 +27,18 @@ export const testimonials: Testimonial[] = [
     quote: "The launch ran to the second. The reveal was exactly the moment we had imagined, and the photographs did the rest.",
     name: "Sample client",
     context: "Product Launch",
+    demo: true,
+  },
+  /*
+   * LAYOUT PREVIEW ONLY (never in a production build, see getTestimonials): no client video testimonial exists yet.
+   * The footage is the illustrative CC0 fireworks film, not a client and not a Grandlia event.
+   */
+  {
+    id: "preview-video",
+    quote: "Layout preview: a client's filmed testimonial appears here, with their approval.",
+    name: "Sample client",
+    context: "Video testimonial",
+    video: { src: "/media/illustrative/video/underwater-fireworks.mp4", poster: m.fireworksFilmPoster, title: "Video testimonial layout preview", duration: 24.4 },
     demo: true,
   },
 ];

@@ -54,9 +54,21 @@ export type PortfolioEvent = {
   details: { label: string; value: string }[];
   cover?: Media;
   gallery: Media[];
+  /** Highlight film. Only the poster loads with the page; the video downloads when the visitor presses play. */
+  video?: Video;
   featured?: boolean;
   /** Demo entry with illustrative imagery, awaiting the client's own event. */
   sample?: boolean;
+};
+
+export type Video = {
+  /** MP4 (H.264, web-optimised) path under /public today; a CDN URL later. */
+  src: string;
+  /** A frame from the film. Its origin and credit apply to the film itself. */
+  poster: Media;
+  title: string;
+  /** Length in seconds. */
+  duration: number;
 };
 
 export type ArticleBlock =
@@ -81,9 +93,17 @@ export type Article = {
 
 export type Testimonial = {
   id: string;
+  /** The client's words; for a video testimonial, a short description of the film. */
   quote: string;
   name: string;
+  /** Event type, e.g. "Luxury Wedding". */
   context: string;
+  /** Event or brand name, only once the client has approved publishing it. */
+  event?: string;
+  /** Approved portrait of the client. */
+  photo?: Media;
+  /** A filmed testimonial: shown in the video section, poster first; the film downloads only when played. */
+  video?: Video;
   /** Design-demonstration review, never shown as a verified client review. */
   demo?: boolean;
 };
@@ -128,7 +148,7 @@ export type Partner = {
   sample?: boolean;
 };
 
-/** Payload the enquiry form will POST to the backend API once it exists. */
+/** Payload the contact form will POST to the backend API once it exists. */
 export type EnquiryInput = {
   name: string;
   email: string;
@@ -138,5 +158,40 @@ export type EnquiryInput = {
   date: string;
   guests: string;
   budget: string;
+  message: string;
+};
+
+/** A Grandlia Rentals product family. */
+export type RentalCategory = {
+  slug: string;
+  title: string;
+  description: string;
+  image: Media;
+};
+
+/** A piece in the rental collection. */
+export type RentalItem = {
+  slug: string;
+  name: string;
+  /** RentalCategory slug. */
+  category: string;
+  description: string;
+  image: Media;
+  /** Shown only once Grandlia has verified it (e.g. "Available for 2027 bookings"). Never inferred. */
+  availability?: string;
+  /** Illustrative catalogue example, not confirmed inventory. */
+  sample?: boolean;
+};
+
+/** Payload of the rental request form (WhatsApp hand-off today, POSTed to the backend later). */
+export type RentalEnquiryInput = {
+  name: string;
+  phone: string;
+  eventType: string;
+  date: string;
+  location: string;
+  /** RentalCategory slug, or "unsure". */
+  category: string;
+  items: string;
   message: string;
 };
