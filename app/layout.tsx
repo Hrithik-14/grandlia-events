@@ -1,24 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Jost } from "next/font/google";
+import { Gilda_Display, Jost } from "next/font/google";
 import { ViewTransition } from "react";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { QuickContact } from "@/components/quick-contact";
-import { RentalsFooter, RentalsHeader, rentalsHello } from "@/components/rentals";
+import { RentalsFooter, rentalsHello } from "@/components/rentals";
+import { RentalsHeader } from "@/components/rentals-header";
 import { Chrome } from "@/components/site-chrome";
 import { media } from "@/content/media";
 import { eventGroups } from "@/content/services";
-import { site, whatsappHref } from "@/content/site";
-import { getServices } from "@/lib/cms";
+import { contactHref, site, whatsappHref } from "@/content/site";
+import { getNav, getServices } from "@/lib/cms";
 import "./globals.css";
 
-const serif = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
+// Display face: Gilda Display (one roman weight), chosen for its hairline contrast beside the Grandlia wordmark.
+const serif = Gilda_Display({ subsets: ["latin"], weight: "400", variable: "--font-display", display: "swap" });
 
 const sans = Jost({ subsets: ["latin"], variable: "--font-jost", display: "swap" });
 
@@ -35,18 +31,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#080808",
+  themeColor: "#0e0c0a",
   colorScheme: "dark",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Only what the navigation shows is sent to the (client) header, not the whole content library.
-  const services = (await getServices()).map(({ slug, title, tagline, group }) => ({ slug, title, tagline, group }));
+  const [allServices, nav] = await Promise.all([getServices(), getNav()]);
+  const services = allServices.map(({ slug, title, tagline, group }) => ({ slug, title, tagline, group }));
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${serif.variable} ${sans.variable}`}>
       <body className="flex min-h-svh flex-col">
         <Chrome
-          events={<Header services={services} groups={eventGroups} menuFeature={media.menuFeature} servicesFeature={media.destinationGarden} />}
+          events={<Header nav={nav} services={services} groups={eventGroups} menuFeature={media.menuFeature} servicesFeature={media.destinationGarden} />}
           rentals={<RentalsHeader />}
         />
         <main id="main" className="flex-1">
@@ -56,8 +53,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </ViewTransition>
         </main>
         <Chrome events={<Footer />} rentals={<RentalsFooter />} />
-        {/* Persistent "Plan Your Event" and WhatsApp contact; Grandlia Rentals keeps its own request form and greeting. */}
-        <Chrome events={<QuickContact href={whatsappHref()} plan />} rentals={<QuickContact href={whatsappHref(rentalsHello)} />} />
+        {/* Persistent WhatsApp contact (proposal: WhatsApp and click-to-call on every page). */}
+        <Chrome
+          events={<QuickContact href={whatsappHref()} actionHref={contactHref()} />}
+          rentals={<QuickContact href={whatsappHref(rentalsHello)} actionHref="/rentals#rental-request" actionLabel="Request rentals" />}
+        />
       </body>
     </html>
   );

@@ -150,18 +150,20 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
   );
 }
 
-/** Discreet label on licensed stock imagery so it is never mistaken for Grandlia's own work. */
+/**
+ * Subtle caption on licensed stock imagery so it is never mistaken for Grandlia's own work. Plain text, no badge;
+ * the soft shadow keeps it readable on a bright photograph.
+ */
 export function IllustrativeTag({ media, className }: { media?: Media; className?: string }) {
   if (media?.origin !== "illustrative") return null;
   return (
     <span
       className={cn(
-        // ink/70 keeps ivory text above 4.5:1 even over a white photograph.
-        "pointer-events-none absolute bottom-3 left-3 z-10 rounded-full bg-ink/70 px-2.5 py-1 text-[0.625rem] font-medium tracking-[0.2em] text-ivory uppercase backdrop-blur-sm",
+        "pointer-events-none absolute bottom-3 left-3 z-10 text-[0.75rem] leading-none text-ivory/90 [text-shadow:0_1px_3px_rgb(0_0_0/0.85),0_0_10px_rgb(0_0_0/0.45)]",
         className,
       )}
     >
-      Illustrative
+      Illustrative photograph
     </span>
   );
 }

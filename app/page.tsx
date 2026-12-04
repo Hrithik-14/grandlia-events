@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EventCard } from "@/components/event-card";
 import { ArrowRight, ArrowUpRight, Phone } from "@/components/icons";
-import { ArticleCard, ArticleRow } from "@/components/articles";
-import { BrandShowcase, ContactCta, Testimonials } from "@/components/sections";
+import { ClientIndex, ContactCta } from "@/components/sections";
 import { IllustrativeTag, Photo, Rosette, SectionIntro } from "@/components/ui";
 import { media } from "@/content/media";
 import { eventGroups } from "@/content/services";
 import { site } from "@/content/site";
 import type { EventGroup, Media } from "@/content/types";
-import { getArticles, getClientExperiences, getEvents, getServices } from "@/lib/cms";
+import { getClientExperiences, getEvents, getServices } from "@/lib/cms";
 import { cn, jsonLd, pageMeta } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -48,9 +47,9 @@ const settings = [
 ];
 
 export default async function HomePage() {
-  const [services, events, articles, clients] = await Promise.all([getServices(), getEvents(), getArticles(), getClientExperiences()]);
-  // Featured (real) events first, then samples.
-  const previous = [...events.filter((e) => e.featured), ...events.filter((e) => !e.featured)].slice(0, 2);
+  const [services, events, clients] = await Promise.all([getServices(), getEvents(), getClientExperiences()]);
+  const feature = events.find((e) => e.featured);
+  const samples = events.filter((e) => !e.featured).slice(0, 2);
   const labels = Object.fromEntries(services.map((s) => [s.slug, s.title]));
   const family = Object.fromEntries(eventGroups.map((g) => [g.id, g.label]));
 
@@ -369,7 +368,7 @@ export default async function HomePage() {
             <p className="mt-5 max-w-lg leading-relaxed text-stone">
               {site.rentals.line} Stages, furniture, décor and lighting for your own celebration, chosen with the same eye.
             </p>
-            <a href={site.rentals.url} target="_blank" rel="noopener noreferrer" className="btn btn-line-ink mt-8 rounded-full">
+            <a href={site.rentals.url} target="_blank" rel="noopener noreferrer" className="btn btn-line-ink mt-8">
               Visit {site.rentals.name} <ArrowUpRight aria-hidden className="size-4" />
               <span className="sr-only">(opens in a new tab)</span>
             </a>
@@ -392,31 +391,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 9 · Testimonials */}
-      <Testimonials />
-
-      {/* 10 · Journal */}
-      <section className="section bg-ivory text-ink">
-        <div className="container-luxe">
-          <div className="flex flex-wrap items-end justify-between gap-8">
-            <SectionIntro tone="light" eyebrow="The Journal" title="Notes on celebration." />
-            <Link href="/journal" className="btn btn-line-ink rounded-full">
-              All Stories
-            </Link>
-          </div>
-          {/* One lead story with its photograph, two more as an editorial index. */}
-          <div className="mt-16 grid gap-12 md:grid-cols-12 lg:gap-16">
-            {articles[0] && <ArticleCard article={articles[0]} className="md:col-span-5" />}
-            <div className="md:col-span-7 lg:col-span-6 lg:col-start-7">
-              {articles.slice(1, 3).map((a) => (
-                <ArticleRow key={a.slug} article={a} />
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 11 · Contact */}
+      {/* 9 · Contact */}
       <ContactCta />
     </>
   );

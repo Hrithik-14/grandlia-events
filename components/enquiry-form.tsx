@@ -120,18 +120,26 @@ export function EnquiryForm({ services, defaultService }: { services: { slug: st
           <Field id={id} name="details" label="Tell us about your event" error={errors.details} className="animate-fade">
             <input {...field("details")} type="text" maxLength={300} required placeholder="For example, a silver jubilee dinner" className={control} />
           </Field>
-        )}
+        </Section>
 
-        <div className="flex flex-col gap-8 border-t border-ink/10 pt-10 sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex max-w-md gap-4 border-l-2 border-bronze/60 bg-sand/50 px-5 py-4 text-sm leading-relaxed text-stone">
-            <WhatsApp className="mt-0.5 size-4 shrink-0 text-bronze" />
-            <span>
-              <strong className="font-medium text-ink">Prepared for WhatsApp, never stored.</strong> Next, you review your details and send
-              them to the Grandlia team on WhatsApp yourself. Nothing is submitted or stored on this website.
-            </span>
-          </p>
-          <button type="submit" className="btn btn-ink w-full shrink-0 rounded-full sm:w-auto">
-            Continue <ArrowRight className="size-4" />
+        <div className="flex flex-col-reverse gap-5 border-t border-ink/10 pt-10 sm:flex-row sm:items-center sm:justify-between">
+          {step > 0 ? (
+            <button type="button" onClick={() => goTo(step - 1)} className="btn btn-line-ink">
+              <ArrowLeft className="size-4" /> Back
+            </button>
+          ) : (
+            <p className="max-w-xs text-sm leading-relaxed text-stone">Your details are used only to prepare your message to Grandlia.</p>
+          )}
+          <button type="submit" className="btn btn-ink">
+            {step < last ? (
+              <>
+                Continue <ArrowRight className="size-4" />
+              </>
+            ) : (
+              <>
+                Review Your Details <ArrowRight className="size-4" />
+              </>
+            )}
           </button>
         </div>
       </form>
@@ -161,17 +169,10 @@ export function EnquiryForm({ services, defaultService }: { services: { slug: st
             ))}
           </dl>
           <div className="mt-10 flex flex-wrap gap-4">
-            <a href={whatsappHref(enquiryMessage(review, serviceTitle))} target="_blank" rel="noopener noreferrer" className="btn btn-ink rounded-full">
+            <a href={whatsappHref(enquiryMessage(review, serviceTitle))} target="_blank" rel="noopener noreferrer" className="btn btn-ink">
               <WhatsApp className="size-4" /> Send on WhatsApp
             </a>
-            <button
-              type="button"
-              onClick={() => {
-                pendingFocus.current = "name";
-                setReview(null);
-              }}
-              className="btn btn-line-ink rounded-full"
-            >
+            <button type="button" onClick={() => setReview(null)} className="btn btn-line-ink">
               Edit details
             </button>
           </div>

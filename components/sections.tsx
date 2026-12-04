@@ -31,13 +31,13 @@ export function ContactCta({
         </h2>
         <p className="lead mx-auto mt-8 max-w-xl text-ivory/80">{text}</p>
         <div className="mt-12 flex flex-wrap justify-center gap-4">
-          <Link href={contactHref(service)} className="btn btn-gold rounded-full">
+          <Link href={contactHref(service)} className="btn btn-gold">
             Discuss Your Event <ArrowRight className="size-4" />
           </Link>
-          <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="btn btn-sweep rounded-full">
+          <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="btn btn-sweep">
             <WhatsApp className="size-4" /> WhatsApp
           </a>
-          <a href={site.phones[0].href} className="btn btn-sweep rounded-full">
+          <a href={site.phones[0].href} className="btn btn-sweep">
             <Phone className="size-4" /> {site.phones[0].display}
           </a>
         </div>
@@ -63,7 +63,7 @@ export async function Testimonials() {
             title="What our clients remember."
             lead={demo ? "Sample reviews shown to demonstrate the design. Verified client testimonials will replace them, published with permission." : undefined}
           />
-          <Link href="/testimonials" className="btn btn-sweep rounded-full">
+          <Link href="/testimonials" className="btn btn-sweep">
             All Testimonials
           </Link>
         </div>

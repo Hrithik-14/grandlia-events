@@ -204,7 +204,7 @@ export default async function RentalsPage() {
             </h2>
             <p className="mt-4 max-w-xl leading-relaxed text-mist">{site.description}</p>
           </div>
-          <Link href="/" className="btn btn-sweep shrink-0 rounded-full">
+          <Link href="/" className="btn btn-sweep shrink-0">
             Explore Grandlia Events <ArrowRight className="size-4" />
           </Link>
         </div>
