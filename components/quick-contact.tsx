@@ -6,11 +6,10 @@ import { cn } from "@/lib/utils";
 import { WhatsApp } from "./icons";
 
 /**
- * Floating WhatsApp shortcut on every page. While a section that already offers WhatsApp is on screen
- * (marked data-contact-zone: the contact band, the forms and the footer) it steps aside and leaves the tab order,
- * so it never sits on top of their content.
+ * Floating WhatsApp shortcut on every page. It steps aside while a contact section already offers
+ * WhatsApp, and leaves the tab order while hidden.
  */
-export function QuickContact({ href }: { href: string }) {
+export function QuickContact({ href, actionHref, actionLabel = "Plan your event" }: { href: string; actionHref: string; actionLabel?: string }) {
   const pathname = usePathname();
   const [away, setAway] = useState(false);
 
@@ -28,19 +27,28 @@ export function QuickContact({ href }: { href: string }) {
   }, [pathname]);
 
   return (
-    <aside aria-label="Quick contact" className="print:hidden">
+    <aside
+      aria-label="Quick contact"
+      inert={away}
+      className={cn(
+        "fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex max-w-[calc(100vw_-_2rem)] flex-col items-end gap-2.5 print:hidden transition duration-300 md:right-[max(1.5rem,env(safe-area-inset-right))] md:bottom-[max(1.5rem,env(safe-area-inset-bottom))]",
+        away && "pointer-events-none translate-y-3 opacity-0",
+      )}
+    >
       <a
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Chat with Grandlia on WhatsApp"
-        inert={away}
-        className={cn(
-          "fixed right-4 bottom-4 z-30 flex size-12 items-center justify-center rounded-full border border-gold/50 bg-ink/85 text-gold shadow-[0_12px_30px_-10px_rgb(0_0_0/0.7)] backdrop-blur-sm transition duration-500 hover:bg-gold hover:text-ink md:right-6 md:bottom-6 md:size-13",
-          away && "pointer-events-none translate-y-3 opacity-0",
-        )}
+        aria-label="Chat with Grandlia on WhatsApp (opens in a new tab)"
+        className="flex size-12 shrink-0 items-center justify-center rounded-full border border-gold/60 bg-ink text-gold shadow-[0_12px_30px_-10px_rgb(0_0_0/0.7)] transition duration-300 hover:bg-gold hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold md:size-[3.25rem]"
       >
         <WhatsApp className="size-5" />
+      </a>
+      <a
+        href={actionHref}
+        className="btn btn-gold min-h-12 shrink-0 px-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold md:min-h-[3.25rem]"
+      >
+        {actionLabel}
       </a>
     </aside>
   );

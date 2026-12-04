@@ -205,13 +205,13 @@ export function EnquiryForm({ services, defaultService }: { services: { slug: st
 
         <div className="flex flex-col-reverse gap-5 border-t border-ink/10 pt-10 sm:flex-row sm:items-center sm:justify-between">
           {step > 0 ? (
-            <button type="button" onClick={() => goTo(step - 1)} className="btn btn-line-ink rounded-full">
+            <button type="button" onClick={() => goTo(step - 1)} className="btn btn-line-ink">
               <ArrowLeft className="size-4" /> Back
             </button>
           ) : (
             <p className="max-w-xs text-sm leading-relaxed text-stone">Your details are used only to prepare your message to Grandlia.</p>
           )}
-          <button type="submit" className="btn btn-ink rounded-full">
+          <button type="submit" className="btn btn-ink">
             {step < last ? (
               <>
                 Continue <ArrowRight className="size-4" />
@@ -259,10 +259,10 @@ export function EnquiryForm({ services, defaultService }: { services: { slug: st
             )}
           </dl>
           <div className="mt-10 flex flex-wrap gap-4">
-            <a href={whatsappHref(enquiryMessage(review, serviceTitle))} target="_blank" rel="noopener noreferrer" className="btn btn-ink rounded-full">
+            <a href={whatsappHref(enquiryMessage(review, serviceTitle))} target="_blank" rel="noopener noreferrer" className="btn btn-ink">
               <WhatsApp className="size-4" /> Send on WhatsApp
             </a>
-            <button type="button" onClick={() => setReview(null)} className="btn btn-line-ink rounded-full">
+            <button type="button" onClick={() => setReview(null)} className="btn btn-line-ink">
               Edit details
             </button>
           </div>

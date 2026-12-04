@@ -218,7 +218,7 @@ export default async function EventPage({ params }: PageProps<"/portfolio/[slug]
               <p className="eyebrow">Keep exploring</p>
               <h2 className="display mt-5 text-title-md">Related stories</h2>
             </div>
-            <Link href="/portfolio" className="btn btn-sweep rounded-full">
+            <Link href="/portfolio" className="btn btn-sweep">
               All Events
             </Link>
           </div>

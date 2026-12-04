@@ -4,6 +4,7 @@ import { articles } from "@/content/journal";
 import { partners, testimonials } from "@/content/people";
 import { rentalCategories, rentalItems } from "@/content/rentals";
 import { services } from "@/content/services";
+import { nav } from "@/content/site";
 
 /**
  * True only under `next dev`. Sections still waiting for verified content (client brands, video testimonials) then show
@@ -61,6 +62,19 @@ export async function getClientBrands() {
   const verified = await getClientExperiences();
   if (verified.length > 0 || !internalPreview) return verified;
   return clientExperiences.filter((c) => c.status === "sample").sort((a, b) => a.order - b.order);
+}
+
+/**
+ * Navigation for the header, mobile menu and footer. Testimonials and the Journal appear only once they hold genuine
+ * content (a testimonial or article not marked as a sample); their routes stay live either way.
+ */
+export async function getNav() {
+  const [reviews, stories] = await Promise.all([getTestimonials(), getArticles()]);
+  const hasRealContent: Record<string, boolean> = {
+    "/testimonials": reviews.some((t) => !t.demo),
+    "/journal": stories.some((a) => !a.sample),
+  };
+  return nav.filter((item) => hasRealContent[item.href] ?? true);
 }
 
 /** Grandlia Rentals product families, in display order. */

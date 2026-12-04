@@ -31,7 +31,7 @@ const crumbs = (s: Service) => [
 
 function DiscussButton({ s, className }: { s: Service; className?: string }) {
   return (
-    <Link href={contactHref(s.slug)} className={cn("btn btn-gold rounded-full", className)}>
+    <Link href={contactHref(s.slug)} className={cn("btn btn-gold", className)}>
       Discuss Your Event <ArrowRight className="size-4" />
     </Link>
   );
@@ -377,7 +377,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
               <p className="eyebrow text-bronze">From the Portfolio</p>
               <h2 className="display mt-5 text-title-md">Related stories</h2>
             </div>
-            <Link href="/portfolio" className="btn btn-line-ink rounded-full">
+            <Link href="/portfolio" className="btn btn-line-ink">
               View Portfolio
             </Link>
           </div>

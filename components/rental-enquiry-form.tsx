@@ -153,7 +153,7 @@ export function RentalEnquiryForm({ categories }: { categories: { slug: string; 
 
         <div className="flex flex-col-reverse gap-5 border-t border-ink/10 pt-10 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-xs text-sm leading-relaxed text-stone">Your details are used only to prepare your message to Grandlia.</p>
-          <button type="submit" className="btn btn-ink rounded-full">
+          <button type="submit" className="btn btn-ink">
             Review Your Request <ArrowRight className="size-4" />
           </button>
         </div>
@@ -196,10 +196,10 @@ export function RentalEnquiryForm({ categories }: { categories: { slug: string; 
             )}
           </dl>
           <div className="mt-10 flex flex-wrap gap-4">
-            <a href={whatsappHref(rentalEnquiryMessage(review, categoryTitle))} target="_blank" rel="noopener noreferrer" className="btn btn-ink rounded-full">
+            <a href={whatsappHref(rentalEnquiryMessage(review, categoryTitle))} target="_blank" rel="noopener noreferrer" className="btn btn-ink">
               <WhatsApp className="size-4" /> Send on WhatsApp
             </a>
-            <button type="button" onClick={() => setReview(null)} className="btn btn-line-ink rounded-full">
+            <button type="button" onClick={() => setReview(null)} className="btn btn-line-ink">
               Edit details
             </button>
           </div>

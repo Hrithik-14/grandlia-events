@@ -4,14 +4,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ComponentProps, type FocusEvent, useId, useRef, useState } from "react";
 import type { EventGroup, Media } from "@/content/types";
-import { nav, site, whatsappHref } from "@/content/site";
+import { contactHref, site, whatsappHref } from "@/content/site";
 import { cn } from "@/lib/utils";
+import { HeaderShell } from "./header-shell";
 import { ArrowRight, ArrowUpRight, ChevronDown, Close, Instagram, Phone, WhatsApp } from "./icons";
 import { IllustrativeTag, Lockup, Photo } from "./ui";
 
 export type NavService = { slug: string; title: string; tagline: string; group: EventGroup };
+type NavItem = { href: string; label: string; newTab?: boolean };
 
 type Props = {
+  /** Visible navigation (getNav: Testimonials and Journal appear once they hold genuine content). */
+  nav: NavItem[];
   services: NavService[];
   groups: { id: EventGroup; label: string }[];
   /** Image for the mobile curtain menu. */
@@ -20,15 +24,10 @@ type Props = {
   servicesFeature: Media;
 };
 
-// From 1280px: Services, Portfolio and About left of the centred logo; Testimonials, Journal, Contact and the Grandlia
-// Rentals button right of it. Below that the curtain menu carries every link, and the button stays in the bar from 640px.
-const pages = nav.filter((item) => !item.newTab);
-const [left, right] = [pages.slice(0, 3), pages.slice(3)];
-
 /** Grandlia Rentals is a separate journey: it opens in a new tab, and says so. */
-function RentalsButton({ className, ...props }: ComponentProps<"a">) {
+function RentalsLink({ className, ...props }: ComponentProps<"a">) {
   return (
-    <a {...props} href={site.rentals.url} target="_blank" rel="noopener noreferrer" className={cn("btn btn-brand", className)}>
+    <a {...props} href={site.rentals.url} target="_blank" rel="noopener noreferrer" className={className}>
       {site.rentals.name}
       <ArrowUpRight aria-hidden className="size-3.5" />
       <span className="sr-only"> (opens in a new tab)</span>
@@ -36,14 +35,19 @@ function RentalsButton({ className, ...props }: ComponentProps<"a">) {
   );
 }
 
-export function Header({ services, groups, menuFeature, servicesFeature }: Props) {
+export function Header({ nav, services, groups, menuFeature, servicesFeature }: Props) {
   const pathname = usePathname();
   const menu = useRef<HTMLDialogElement>(null);
   const close = () => menu.current?.close();
   const current = (href: string) =>
     (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)) ? ("page" as const) : undefined;
 
-  const links = (items: typeof nav) =>
+  // From 1280px: three pages left of the centred logo, the rest plus Grandlia Rentals and the primary action right of it.
+  const pages = nav.filter((item) => !item.newTab);
+  const hasRentals = nav.some((item) => item.newTab);
+  const [left, right] = [pages.slice(0, 3), pages.slice(3)];
+
+  const links = (items: NavItem[]) =>
     items.map((item) =>
       item.href === "/services" ? (
         <ServicesMenu key={item.href} services={services} groups={groups} feature={servicesFeature} current={current(item.href)} />
@@ -57,36 +61,39 @@ export function Header({ services, groups, menuFeature, servicesFeature }: Props
     );
 
   return (
-    <header className="nav-events fixed inset-x-0 top-0 z-40" style={{ viewTransitionName: "site-header" }}>
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-gold focus:px-4 focus:py-2 focus:text-ink"
-      >
-        Skip to content
-      </a>
-      <div className="nav-shell">
-        <div className="nav-row container-luxe flex items-center justify-between gap-4 sm:gap-6 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+    <HeaderShell className="nav-events">
+      <div className="header-bar">
+        <div className="header-row container-luxe flex items-center justify-between gap-6 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <nav aria-label="Main" className="hidden xl:block">
             <ul className="nav-group flex items-center">{links(left)}</ul>
           </nav>
 
           <Link href="/" className="nav-logo block shrink-0" aria-label="Grandlia Events, home">
             {/* Above the fold on every page: load eagerly so the brand mark never pops in late. */}
-            <Lockup alt="" sizes="(min-width: 1920px) 10vw, 190px" loading="eager" className="h-9 w-auto min-[22.5rem]:h-10 sm:h-11 min-[100rem]:h-12" />
+            <Lockup alt="" sizes="(min-width: 1920px) 10vw, 190px" loading="eager" className="h-9 w-auto min-[22.5rem]:h-10 sm:h-11" />
           </Link>
 
           <div className="nav-group flex items-center justify-end">
             <nav aria-label="More" className="hidden xl:block">
-              <ul className="nav-group flex items-center">{links(right)}</ul>
+              <ul className="nav-group flex items-center">
+                {links(right)}
+                {hasRentals && (
+                  <li>
+                    <RentalsLink className="nav-link inline-flex items-center gap-1.5" />
+                  </li>
+                )}
+              </ul>
             </nav>
-            <RentalsButton className="btn-sm hidden gap-2 px-5 tracking-[0.18em] sm:inline-flex" />
+            <Link href={contactHref()} aria-current={current("/contact")} className="btn btn-line btn-sm hidden sm:inline-flex">
+              Plan your celebration
+            </Link>
             <button
               type="button"
               onClick={() => menu.current?.showModal()}
+              aria-label="Open navigation menu"
               aria-haspopup="dialog"
-              className="-mr-2 flex h-11 items-center gap-3 px-2 text-[0.6875rem] font-medium tracking-[0.24em] text-ivory uppercase xl:hidden"
+              className="-mr-2 flex size-11 items-center justify-center text-ivory xl:hidden"
             >
-              Menu
               <span aria-hidden className="flex w-6 flex-col gap-1.5">
                 <span className="h-px w-full bg-gold" />
                 <span className="h-px w-2/3 self-end bg-gold" />
@@ -97,15 +104,15 @@ export function Header({ services, groups, menuFeature, servicesFeature }: Props
       </div>
 
       <dialog ref={menu} className="sheet" aria-label="Menu">
-        <div className="menu-panel grid min-h-full md:grid-cols-[1fr_minmax(0,24rem)]">
+        <div className="menu-panel grid min-h-full md:grid-cols-[1fr_minmax(0,26rem)]">
           <div className="container-luxe flex min-h-dvh flex-col">
-            <div className="flex h-[5.5rem] items-center justify-between">
+            <div className="flex h-20 items-center justify-between">
               <Lockup sizes="(min-width: 1920px) 10vw, 175px" className="h-10 w-auto sm:h-11" />
               <button
                 type="button"
                 onClick={close}
                 aria-label="Close menu"
-                className="-mr-2 flex size-11 items-center justify-center rounded-full border border-ivory/20 transition-transform duration-500 hover:rotate-90"
+                className="-mr-1 flex size-11 items-center justify-center border border-ivory/20 transition-colors hover:border-gold hover:text-gold"
               >
                 <Close className="size-5" />
               </button>
@@ -113,28 +120,31 @@ export function Header({ services, groups, menuFeature, servicesFeature }: Props
             <nav aria-label="Menu" className="flex flex-1 flex-col justify-center py-8">
               <ul>
                 {[{ href: "/", label: "Home" }, ...pages].map((item, i) => (
-                  <li key={item.href} className="animate-rise" style={{ animationDelay: `${160 + i * 55}ms` }}>
+                  <li key={item.href} className="animate-rise" style={{ animationDelay: `${120 + i * 50}ms` }}>
                     <Link
                       href={item.href}
                       onClick={close}
                       aria-current={current(item.href)}
-                      className="group display flex items-baseline gap-5 py-1.5 text-[clamp(2.1rem,min(8.5vw,6.2dvh),3.4rem)] text-ivory transition-colors hover:text-gold-light aria-[current=page]:text-gold"
+                      className="display block w-fit py-1.5 text-[clamp(2rem,min(8vw,5.6dvh),2.75rem)] leading-tight text-ivory transition-colors hover:text-gold-light aria-[current=page]:text-gold"
                     >
-                      <span className="w-6 font-sans text-[0.625rem] tracking-[0.2em] text-gold">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="transition-transform duration-500 ease-luxe group-hover:translate-x-2">{item.label}</span>
+                      {item.label}
                     </Link>
                     {/* Every service, one tap away (native disclosure, no script). */}
                     {item.href === "/services" && (
-                      <details className="group/svc mb-3 ml-11">
-                        <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 text-[0.6875rem] font-medium tracking-[0.22em] text-gold uppercase [&::-webkit-details-marker]:hidden">
-                          Browse all {services.length} services
-                          <ChevronDown className="size-3.5 transition-transform duration-500 group-open/svc:rotate-180" />
+                      <details className="group/svc mb-2">
+                        <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 text-[0.9375rem] text-gold [&::-webkit-details-marker]:hidden">
+                          All {services.length} services
+                          <ChevronDown className="size-4 transition-transform duration-300 group-open/svc:rotate-180" />
                         </summary>
                         {/* Two columns even on phones, so opening the list barely lengthens the menu. */}
-                        <ul className="grid grid-cols-2 gap-x-5 pt-1 pb-4">
+                        <ul className="grid grid-cols-2 gap-x-6 pb-4">
                           {services.map((s) => (
                             <li key={s.slug}>
-                              <Link href={`/services/${s.slug}`} onClick={close} className="flex min-h-10 items-center py-1 text-[0.8125rem] leading-snug text-ivory/80 transition-colors hover:text-gold-light sm:text-sm">
+                              <Link
+                                href={`/services/${s.slug}`}
+                                onClick={close}
+                                className="flex min-h-11 items-center py-1 text-[0.9375rem] leading-snug text-ivory/80 transition-colors hover:text-gold-light"
+                              >
                                 {s.title}
                               </Link>
                             </li>
@@ -145,36 +155,39 @@ export function Header({ services, groups, menuFeature, servicesFeature }: Props
                   </li>
                 ))}
               </ul>
-              {/* Set apart from the page list: Rentals is a destination of its own. */}
-              <RentalsButton onClick={close} className="mt-8 animate-rise self-start" style={{ animationDelay: `${160 + (pages.length + 1) * 55}ms` }} />
+              <div className="mt-9 flex animate-rise flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-8" style={{ animationDelay: `${120 + (pages.length + 1) * 50}ms` }}>
+                <Link href={contactHref()} onClick={close} className="btn btn-gold w-full max-w-[22rem] sm:w-auto">
+                  Plan your celebration <ArrowRight className="size-4" />
+                </Link>
+                {hasRentals && <RentalsLink onClick={close} className="link-line inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-ivory" />}
+              </div>
             </nav>
-            <div className="flex flex-wrap gap-x-7 gap-y-3 border-t border-ivory/10 py-7 text-sm text-mist">
-              <a href={site.phones[0].href} className="inline-flex items-center gap-2 hover:text-gold">
+            <div className="flex flex-wrap gap-x-8 border-t border-ivory/10 py-4 text-[0.9375rem] text-mist">
+              <a href={site.phones[0].href} className="inline-flex min-h-11 items-center gap-2 transition-colors hover:text-gold">
                 <Phone className="size-4 text-gold" /> <span className="whitespace-nowrap">{site.phones[0].display}</span>
               </a>
-              <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-gold">
+              <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 transition-colors hover:text-gold">
                 <WhatsApp className="size-4 text-gold" /> WhatsApp
               </a>
-              <a href={site.instagram.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-gold">
+              <a href={site.instagram.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 transition-colors hover:text-gold">
                 <Instagram className="size-4 text-gold" /> {site.instagram.handle}
               </a>
             </div>
           </div>
           <aside className="relative hidden overflow-hidden md:block">
-            <Photo media={menuFeature} fill sizes="(min-width: 1920px) 20vw, 24rem" placeholder="empty" className="object-cover" />
-            <IllustrativeTag media={menuFeature} className="top-5 bottom-auto left-5" />
-            <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/30 to-ink/10" />
+            <Photo media={menuFeature} fill sizes="(min-width: 1920px) 22vw, 26rem" placeholder="empty" className="object-cover" />
+            <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/35 to-ink/10" />
+            <IllustrativeTag media={menuFeature} className="top-5 bottom-auto left-6" />
             <div className="absolute inset-x-8 bottom-10">
-              <p className="eyebrow">Begin here</p>
-              <p className="display mt-4 text-4xl">Every celebration starts with a conversation.</p>
-              <Link href="/contact" onClick={close} className="btn btn-gold mt-8 rounded-full">
+              <p className="display text-[2.25rem] leading-tight">Every celebration starts with a conversation.</p>
+              <Link href={contactHref()} onClick={close} className="btn btn-gold mt-8">
                 Contact Grandlia <ArrowRight className="size-4" />
               </Link>
             </div>
           </aside>
         </div>
       </dialog>
-    </header>
+    </HeaderShell>
   );
 }
 
@@ -239,7 +252,7 @@ function ServicesMenu({
         }
       }}
     >
-      <span className="flex items-center gap-1.5">
+      <span className="flex items-center gap-1">
         <Link ref={trigger} href="/services" aria-current={current} className="nav-link" onClick={done}>
           Services
         </Link>
@@ -250,9 +263,9 @@ function ServicesMenu({
           aria-label="Show all services"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => setOpen((o) => (o && Date.now() - openedAt.current < 350 ? true : !o))}
-          className="flex size-6 items-center justify-center text-ivory/70 transition-colors hover:text-gold"
+          className="flex size-7 items-center justify-center text-ivory/75 transition-colors hover:text-gold"
         >
-          <ChevronDown className={cn("size-3 transition-transform duration-500", open && "rotate-180")} />
+          <ChevronDown className={cn("size-3.5 transition-transform duration-300", open && "rotate-180")} />
         </button>
       </span>
 
@@ -260,27 +273,31 @@ function ServicesMenu({
         id={id}
         inert={!open}
         className={cn(
-          "absolute top-full left-1/2 w-[min(76rem,calc(100vw-2rem))] -translate-x-1/2 pt-3 transition-[opacity,translate,visibility] duration-500 ease-luxe",
+          "absolute top-full left-1/2 w-[min(76rem,calc(100vw-2rem))] -translate-x-1/2 pt-2 transition-[opacity,translate,visibility] duration-300 ease-luxe",
           open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0",
         )}
       >
-        <div className="grid gap-10 rounded-[2rem] border border-gold/20 bg-[#0c0c0b] p-8 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.8)] xl:grid-cols-[1fr_15rem] xl:p-10">
+        <div className="grid gap-10 border border-gold/20 bg-ink p-8 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.85)] xl:grid-cols-[1fr_15rem] xl:p-10">
           <div>
             {/* Subgrid: every family heading shares one row, so the rules and the lists below them align even when a name wraps. */}
             <div className="grid grid-cols-4 grid-rows-[auto_1fr] gap-x-8">
               {groups.map((g) => (
                 <div key={g.id} className="row-span-2 grid grid-rows-subgrid">
-                  <Link href={`/services#${g.id}`} onClick={done} className="eyebrow flex items-end border-b border-gold/20 pb-3 transition-colors hover:text-gold-light">
+                  <Link
+                    href={`/services#${g.id}`}
+                    onClick={done}
+                    className="flex items-end border-b border-gold/25 pb-3 font-serif text-[1.375rem] leading-tight text-ivory transition-colors hover:text-gold-light"
+                  >
                     {g.label}
                   </Link>
-                  <ul className="mt-4 space-y-3">
+                  <ul className="mt-4 space-y-3.5">
                     {services
                       .filter((s) => s.group === g.id)
                       .map((s) => (
                         <li key={s.slug}>
                           <Link href={`/services/${s.slug}`} onClick={done} className="group/item block">
-                            <span className="block font-serif text-xl leading-tight text-ivory transition-colors group-hover/item:text-gold-light">{s.title}</span>
-                            <span className="mt-0.5 hidden text-xs leading-snug text-mist xl:block">{s.tagline}</span>
+                            <span className="block text-[0.9375rem] leading-snug text-ivory/90 transition-colors group-hover/item:text-gold-light">{s.title}</span>
+                            <span className="mt-0.5 block text-[0.8125rem] leading-snug text-mist">{s.tagline}</span>
                           </Link>
                         </li>
                       ))}
@@ -289,22 +306,22 @@ function ServicesMenu({
               ))}
             </div>
             <div className="mt-8 flex items-center justify-between gap-6 border-t border-ivory/10 pt-6">
-              <p className="text-sm text-mist">Every occasion, designed from a blank page.</p>
-              <div className="flex items-center gap-6">
-                <Link href="/contact" onClick={done} className="link-line link-cta text-ivory">
+              <p className="text-[0.9375rem] text-mist">Every occasion, designed from a blank page.</p>
+              <div className="flex items-center gap-7">
+                <Link href={contactHref()} onClick={done} className="link-line link-cta text-ivory">
                   Discuss your event
                 </Link>
-                <Link href="/services" onClick={done} className="btn btn-gold rounded-full">
-                  Explore All Services <ArrowRight className="size-4" />
+                <Link href="/services" onClick={done} className="btn btn-gold">
+                  Explore all services <ArrowRight className="size-4" />
                 </Link>
               </div>
             </div>
           </div>
-          <div className="relative hidden overflow-hidden rounded-[1.25rem] xl:block">
+          <div className="relative hidden overflow-hidden xl:block">
             <Photo media={feature} alt="" fill sizes="(min-width: 1920px) 12.5vw, 15rem" placeholder="empty" className="object-cover" />
-            <div aria-hidden className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/10 to-transparent" />
+            <div aria-hidden className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/15 to-transparent" />
             <IllustrativeTag media={feature} className="top-3 bottom-auto left-3" />
-            <p className="absolute inset-x-5 bottom-5 font-serif text-xl leading-snug text-ivory italic">Every occasion, its own world.</p>
+            <p className="absolute inset-x-5 bottom-5 font-serif text-xl leading-snug text-ivory">Every occasion, its own world.</p>
           </div>
         </div>
       </div>
