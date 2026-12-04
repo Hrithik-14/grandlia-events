@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ComponentProps, type FocusEvent, useId, useRef, useState } from "react";
@@ -9,7 +8,7 @@ import { contactHref, site, whatsappHref } from "@/content/site";
 import { cn } from "@/lib/utils";
 import { HeaderShell } from "./header-shell";
 import { ArrowRight, ArrowUpRight, ChevronDown, Close, Instagram, Phone, WhatsApp } from "./icons";
-import { IllustrativeTag, Photo } from "./ui";
+import { IllustrativeTag, Lockup, Photo } from "./ui";
 
 export type NavService = { slug: string; title: string; tagline: string; group: EventGroup };
 type NavItem = { href: string; label: string; newTab?: boolean };
@@ -66,7 +65,7 @@ export function Header({ nav, services, groups, menuFeature, servicesFeature }: 
       <div className="header-bar">
         <div className="header-row container-luxe flex items-center justify-between gap-6 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <nav aria-label="Main" className="hidden xl:block">
-            <ul className="nav-group flex items-center">{links(pages)}</ul>
+            <ul className="nav-group flex items-center">{links(left)}</ul>
           </nav>
 
           <Link href="/" className="nav-logo block shrink-0" aria-label="Grandlia Events, home">

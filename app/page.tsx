@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EventCard } from "@/components/event-card";
 import { ArrowRight, ArrowUpRight, Phone } from "@/components/icons";
-import { ClientIndex, ContactCta } from "@/components/sections";
+import { BrandShowcase, ContactCta } from "@/components/sections";
 import { IllustrativeTag, Photo, Rosette, SectionIntro } from "@/components/ui";
 import { media } from "@/content/media";
 import { eventGroups } from "@/content/services";
@@ -48,8 +48,8 @@ const settings = [
 
 export default async function HomePage() {
   const [services, events, clients] = await Promise.all([getServices(), getEvents(), getClientExperiences()]);
-  const feature = events.find((e) => e.featured);
-  const samples = events.filter((e) => !e.featured).slice(0, 2);
+  // Featured (real) events first, then samples.
+  const previous = [...events.filter((e) => e.featured), ...events.filter((e) => !e.featured)].slice(0, 2);
   const labels = Object.fromEntries(services.map((s) => [s.slug, s.title]));
   const family = Object.fromEntries(eventGroups.map((g) => [g.id, g.label]));
 
