@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Phone, WhatsApp } from "@/components/icons";
 import { RentalEnquiryForm } from "@/components/rental-enquiry-form";
@@ -9,6 +10,7 @@ import { media } from "@/content/media";
 import { site, whatsappHref } from "@/content/site";
 import { getRentalCategories, getRentalItems } from "@/lib/cms";
 import { metaDescription } from "@/lib/seo";
+import logo from "@/public/brand/grandlia-logo-rentals.png";
 
 const title = `${site.rentals.name} · Every Detail. Beautifully Arranged.`;
 const description = metaDescription(
@@ -28,6 +30,14 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const offers = [
+  "Wedding and event furniture",
+  "Stage structures and stage elements",
+  "Wedding decoration items",
+  "Event decoration materials",
+  "Other event rental products",
+];
+
 const why = [
   { title: "Considered styling", text: "Pieces chosen for how they look together in a setting, not one at a time." },
   { title: "Curated collections", text: "Stages, furniture, décor and light, grouped into collections you can plan as one." },
@@ -44,7 +54,7 @@ const next = [
 
 export default async function RentalsPage() {
   const [categories, items] = await Promise.all([getRentalCategories(), getRentalItems()]);
-  const hero = media.weddingStageKerala;
+  const hero = media.corporateBallroom;
 
   return (
     <>
@@ -58,7 +68,7 @@ export default async function RentalsPage() {
         <IllustrativeTag media={hero} className="top-28 right-5 bottom-auto left-auto md:top-32" />
 
         <div className="container-luxe flex flex-1 flex-col justify-end pt-36 pb-20 md:pb-24">
-          <p className="eyebrow animate-rise">{site.rentals.name}</p>
+          <p className="eyebrow animate-rise">{site.rentals.venture}</p>
           <h1 className="display mt-6 max-w-5xl text-display-1 leading-[0.92]">
             <span className="block animate-rise [animation-delay:120ms]">Every Detail.</span>
             <span className="gold-sheen block animate-rise pb-[0.08em] italic [animation-delay:240ms]">Beautifully Arranged.</span>
@@ -81,7 +91,32 @@ export default async function RentalsPage() {
         </div>
       </section>
 
-      {/* 2–3 · Collections and the featured collection */}
+      {/* 2 · Brand introduction: the supplied Rentals logo as drawn (black, on ivory) and what the business rents. */}
+      <section aria-labelledby="intro-title" className="section bg-ivory text-ink">
+        <div className="container-luxe grid items-center gap-14 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <Image src={logo} alt={site.rentals.name} sizes="(min-width: 1920px) 30vw, (min-width: 1024px) 36vw, 90vw" className="h-auto w-full max-w-xl" />
+            <p className="eyebrow mt-10 text-bronze">{site.rentals.venture}</p>
+          </div>
+          <div className="lg:col-span-6 lg:col-start-7">
+            <h2 id="intro-title" className="display text-title-md">
+              Rentals for weddings <em className="text-bronze">and events.</em>
+            </h2>
+            <p className="lead mt-6 max-w-xl text-stone">
+              Grandlia Rentals is a business of its own under the Grandlia name, supplying the pieces a celebration is built from.
+            </p>
+            <ul className="mt-10">
+              {offers.map((o) => (
+                <li key={o} className="border-t border-ink/10 py-4 font-serif text-2xl">
+                  {o}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* 3 · Collections and the featured collection */}
       <RentalsCatalogue categories={categories} items={items} />
 
       {/* 4 · Why Grandlia Rentals */}

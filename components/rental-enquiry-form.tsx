@@ -3,13 +3,15 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import type { RentalEnquiryInput } from "@/content/types";
 import { site, whatsappHref } from "@/content/site";
-import { type RentalEnquiryErrors, rentalEnquiryMessage, rentalEventTypes, validateRentalEnquiry } from "@/lib/enquiry";
+import { formatPhone, type RentalEnquiryErrors, rentalEnquiryMessage, rentalEventTypes, validateRentalEnquiry } from "@/lib/enquiry";
 import { cn } from "@/lib/utils";
 import { control, Field, Section, select } from "./enquiry-form";
 import { ArrowRight, WhatsApp } from "./icons";
+import { PhoneField } from "./phone-field";
 
 const today = () => new Date().toLocaleDateString("en-CA"); // local YYYY-MM-DD
-const read = (form: HTMLFormElement) => Object.fromEntries(new FormData(form)) as unknown as RentalEnquiryInput;
+// The phone comes from the international phone field (E.164), not from the formatted text in its input.
+const read = (form: HTMLFormElement, phone = "") => ({ ...Object.fromEntries(new FormData(form)), phone }) as unknown as RentalEnquiryInput;
 
 /**
  * Grandlia Rentals request: one form, then a review screen that hands the details to WhatsApp. Nothing is stored.
@@ -20,6 +22,7 @@ export function RentalEnquiryForm({ categories }: { categories: { slug: string; 
   const id = useId();
   const form = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<RentalEnquiryErrors>({});
+  const [phone, setPhone] = useState<string>();
   const [review, setReview] = useState<RentalEnquiryInput | null>(null);
   const pendingFocus = useRef<string | null>(null);
   const slugs = categories.map((c) => c.slug);
@@ -56,17 +59,18 @@ export function RentalEnquiryForm({ categories }: { categories: { slug: string; 
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const found = validateRentalEnquiry(read(e.currentTarget), today(), slugs);
+    const d = read(e.currentTarget, phone);
+    const found = validateRentalEnquiry(d, today(), slugs);
     pendingFocus.current = Object.keys(found)[0] ?? null;
     setErrors(found);
-    if (!pendingFocus.current) setReview(read(e.currentTarget));
+    if (!pendingFocus.current) setReview(d);
   }
 
   // Once a field has shown an error, re-check it as the visitor corrects it.
   function onChange(e: FormEvent<HTMLFormElement>) {
     const name = (e.target as HTMLInputElement).name as keyof RentalEnquiryInput;
-    if (!errors[name]) return;
-    const found = validateRentalEnquiry(read(e.currentTarget), today(), slugs);
+    if (!errors[name] || name === "phone") return; // the phone is re-checked by its own field, below
+    const found = validateRentalEnquiry(read(e.currentTarget, phone), today(), slugs);
     setErrors((prev) => ({ ...prev, [name]: found[name] }));
   }
 
@@ -87,8 +91,15 @@ export function RentalEnquiryForm({ categories }: { categories: { slug: string; 
           <Field id={id} name="name" label="Full name" error={errors.name}>
             <input {...field("name")} type="text" autoComplete="name" required className={control} />
           </Field>
-          <Field id={id} name="phone" label="Phone number" hint="With country code if outside India" error={errors.phone}>
-            <input {...field("phone")} type="tel" autoComplete="tel" inputMode="tel" required placeholder="+91" className={control} />
+          <Field id={id} name="phone" label="Phone number" hint="Choose your country, then your number" error={errors.phone}>
+            <PhoneField
+              {...field("phone")}
+              value={phone}
+              onChange={(v) => {
+                setPhone(v);
+                if (errors.phone) setErrors((prev) => ({ ...prev, phone: validateRentalEnquiry(read(form.current!, v), today(), slugs).phone }));
+              }}
+            />
           </Field>
           <Field id={id} name="eventType" label="Event type" error={errors.eventType}>
             <select {...field("eventType")} required defaultValue="" className={select}>
@@ -176,7 +187,7 @@ export function RentalEnquiryForm({ categories }: { categories: { slug: string; 
                 ["Date", review.date],
                 ["Location", review.location],
                 ["Rental category", categoryTitle],
-                ["Contact", review.phone],
+                ["Contact", formatPhone(review.phone)],
               ] as const
             ).map(([label, value]) => (
               <div key={label}>

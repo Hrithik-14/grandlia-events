@@ -32,7 +32,7 @@ export const rentalCategories: RentalCategory[] = [
   {
     slug: "decorative-elements",
     title: "Decorative Elements",
-    description: "Candelabras, centrepieces and the finishing details that complete a setting.",
+    description: "Wedding and event decoration: candelabras, centrepieces, materials and the details that complete a setting.",
     image: media.privateCandelabra,
   },
   {

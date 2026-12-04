@@ -15,9 +15,14 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
-  // The separate enquiry page was folded into Contact. Old links land there, ?service= preselection included.
   async redirects() {
-    return [{ source: "/enquire", destination: "/contact", permanent: true }];
+    return [
+      // The separate enquiry page was folded into Contact. Old links land there, ?service= preselection included.
+      { source: "/enquire", destination: "/contact", permanent: true },
+      // The Grandlia logo unveiling now lives only on the About page: its former portfolio entry and journal article point there.
+      { source: "/portfolio/grandlia-unveiling", destination: "/about#unveiling", permanent: true },
+      { source: "/journal/the-art-of-the-unveiling", destination: "/journal", permanent: true },
+    ];
   },
   images: {
     // AVIF first (smaller at equal quality), WebP fallback for older browsers.

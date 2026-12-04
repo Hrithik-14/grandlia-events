@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -15,15 +16,22 @@ export function QuickContact({ href, actionHref, actionLabel = "Plan your event"
 
   useEffect(() => {
     const onScreen = new Set<Element>();
-    const io = new IntersectionObserver((entries) => {
+    const update = (entries: IntersectionObserverEntry[]) => {
       for (const e of entries) {
         if (e.isIntersecting) onScreen.add(e.target);
         else onScreen.delete(e.target);
       }
       setAway(onScreen.size > 0);
-    });
+    };
+    const io = new IntersectionObserver(update);
+    // ponytail: the 9rem corner band (the stack and its margin) is measured once per page; a mobile URL bar resizing the screen shifts it slightly.
+    const corner = new IntersectionObserver(update, { rootMargin: `-${Math.max(0, innerHeight - 144)}px 0px 0px 0px` });
     document.querySelectorAll("[data-contact-zone]").forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    document.querySelectorAll("[data-corner-clear]").forEach((el) => corner.observe(el));
+    return () => {
+      io.disconnect();
+      corner.disconnect();
+    };
   }, [pathname]);
 
   return (

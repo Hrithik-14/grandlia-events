@@ -30,17 +30,25 @@ export const testimonials: Testimonial[] = [
     demo: true,
   },
   /*
-   * LAYOUT PREVIEW ONLY (never in a production build, see getTestimonials): no client video testimonial exists yet.
-   * The footage is the illustrative CC0 fireworks film, not a client and not a Grandlia event.
+   * LAYOUT PREVIEWS ONLY (never in a production build, see getTestimonials): no client video testimonial exists yet.
+   * Name, designation and brand are field labels, not people; the footage is the illustrative CC0 fireworks film
+   * (three frames of it as posters), not a client and not a Grandlia event. A real entry takes an MP4 path/URL or a
+   * YouTube/Vimeo link as `video.src` (lib/video.ts).
    */
-  {
-    id: "preview-video",
-    quote: "Layout preview: a client's filmed testimonial appears here, with their approval.",
-    name: "Sample client",
-    context: "Video testimonial",
-    video: { src: "/media/illustrative/video/underwater-fireworks.mp4", poster: m.fireworksFilmPoster, title: "Video testimonial layout preview", duration: 24.4 },
+  ...[
+    { context: "Luxury Wedding", poster: m.fireworksFilmPoster },
+    { context: "Brand Launch", poster: m.fireworksFilmPoster2 },
+    { context: "Corporate Gala", poster: m.fireworksFilmPoster3 },
+  ].map(({ context, poster }, i) => ({
+    id: `preview-video-${i + 1}`,
+    quote: "Layout preview: a short description of the client’s film, approved by the client, appears here.",
+    name: "Client name",
+    role: "Designation",
+    context,
+    event: "Brand or event name",
+    video: { src: "/media/illustrative/video/underwater-fireworks.mp4", poster, title: `${context} · video testimonial layout preview`, duration: 24.4 },
     demo: true,
-  },
+  })),
 ];
 
 /* Collaborators only. Clients (brands Grandlia has served) live in content/clients.ts. */

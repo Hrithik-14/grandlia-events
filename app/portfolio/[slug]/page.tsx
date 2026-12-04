@@ -33,7 +33,7 @@ export default async function EventPage({ params }: PageProps<"/portfolio/[slug]
   // Related stories: same portfolio category first, then the same family, then the rest (stable sort keeps data order).
   const category = portfolioCategories.find((c) => c.services.includes(event.service));
   const rank = (e: (typeof events)[number]) => (category?.services.includes(e.service) ? 0 : e.group === event.group ? 1 : 2);
-  const more = [...others].sort((a, b) => rank(a) - rank(b)).slice(0, 2);
+  const more = [...others].sort((a, b) => rank(a) - rank(b)).slice(0, 3);
   const [lead, ...story] = event.story;
   const video = event.video;
   // Small photographs (Grandlia's own are 480px wide) and portrait ones are framed in an arch rather than stretched
@@ -222,10 +222,10 @@ export default async function EventPage({ params }: PageProps<"/portfolio/[slug]
               All Events
             </Link>
           </div>
-          <ul className="mt-14 grid gap-x-8 gap-y-14 md:grid-cols-2">
+          <ul className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
             {more.map((e) => (
               <li key={e.slug}>
-                <EventCard event={e} label={labels[e.service]} />
+                <EventCard event={e} label={labels[e.service]} variant="landscape" compact />
               </li>
             ))}
           </ul>

@@ -2,9 +2,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight, WhatsApp } from "@/components/icons";
 import { PortfolioGrid } from "@/components/portfolio-grid";
-import { ContactCta } from "@/components/sections";
+import { BrandShowcase, ContactCta } from "@/components/sections";
 import { IllustrativeTag, PageHero, Photo, SampleBadge } from "@/components/ui";
-import { VideoHighlight } from "@/components/video";
+import { VideoCard } from "@/components/video";
 import { portfolioCategories } from "@/content/services";
 import { whatsappHref } from "@/content/site";
 import type { Testimonial } from "@/content/types";
@@ -34,20 +34,22 @@ function PreviewNote({ children, light }: { children: ReactNode; light?: boolean
   );
 }
 
+/** Name and designation (once confirmed), event category and brand or event, and the sample label where it applies. */
 function Attribution({ t, light }: { t: Testimonial; light?: boolean }) {
   return (
-    <figcaption className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-      {t.photo ? (
-        <Photo media={t.photo} alt="" width={48} height={48} className="size-12 rounded-full object-cover" />
-      ) : (
-        <span aria-hidden className={cn("h-px w-10", light ? "bg-bronze" : "bg-gold")} />
-      )}
-      <span className="text-xs font-medium tracking-[0.24em] uppercase">{t.name}</span>
-      <span className={cn("text-sm", light ? "text-stone" : "text-mist")}>
-        {t.context}
-        {t.event && ` · ${t.event}`}
-      </span>
-      {t.demo && <SampleBadge className={light ? "text-stone" : "text-mist"}>{t.video ? "Layout preview · not a testimonial" : "Sample review"}</SampleBadge>}
+    <figcaption className={cn("flex items-center gap-4 border-t pt-6", light ? "border-ink/10" : "border-ivory/10")}>
+      {t.photo && <Photo media={t.photo} alt="" width={48} height={48} className="size-12 shrink-0 rounded-full object-cover" />}
+      <div className="min-w-0">
+        <p className="text-xs font-medium tracking-[0.24em] uppercase">
+          {t.name}
+          {t.role && <span className={cn("font-normal tracking-normal normal-case", light ? "text-stone" : "text-mist")}>, {t.role}</span>}
+        </p>
+        <p className={cn("mt-1.5 text-sm", light ? "text-stone" : "text-mist")}>
+          {t.context}
+          {t.event && ` · ${t.event}`}
+        </p>
+        {t.demo && <SampleBadge className={cn("mt-3", light ? "text-stone" : "text-mist")}>{t.video ? "Layout preview · not a testimonial" : "Sample review"}</SampleBadge>}
+      </div>
     </figcaption>
   );
 }
@@ -55,9 +57,8 @@ function Attribution({ t, light }: { t: Testimonial; light?: boolean }) {
 export default async function TestimonialsPage() {
   const [items, brands, events, services] = await Promise.all([getTestimonials(), getClientBrands(), getEvents(), getServices()]);
   const videos = items.filter((t) => t.video);
-  const [lead, ...written] = items.filter((t) => !t.video);
+  const written = items.filter((t) => !t.video);
   const labels = Object.fromEntries(services.map((s) => [s.slug, s.title]));
-  const samples = [lead, ...written].some((t) => t?.demo);
 
   return (
     <>
@@ -72,48 +73,37 @@ export default async function TestimonialsPage() {
         intro="Our clients' words, and the events behind them. Every testimonial is published only with the client's permission."
       />
 
-      {/* 1 · Client brands: verified only (getClientBrands); the section is absent until the first brand is confirmed. */}
+      {/* 1 · Client brands: verified only in production (getClientBrands); the section is absent until the first brand is confirmed. */}
       {brands.length > 0 && (
         <section aria-labelledby="brands-title" className="section bg-ivory text-ink">
           <div className="container-luxe">
             <div className="grid items-end gap-8 lg:grid-cols-12">
               <div className="lg:col-span-7">
-                <p className="eyebrow text-bronze">Clients</p>
+                <p className="eyebrow text-bronze">Clients &amp; Brand Experiences</p>
                 <h2 id="brands-title" className="display mt-6 text-title-lg">
                   Brands we have celebrated with.
                 </h2>
               </div>
-              <p className="text-lg leading-relaxed text-stone lg:col-span-4 lg:col-start-9">Companies and brands Grandlia has organised events for, shown with each brand&rsquo;s approval.</p>
+              <p className="text-lg leading-relaxed text-stone lg:col-span-4 lg:col-start-9">
+                Grandlia creates and manages events for brands, businesses and organisations: openings and launches, conferences, galas
+                and celebrations. Each is shown with the brand&rsquo;s approval.
+              </p>
             </div>
             {brands.some((b) => b.status === "sample") && (
-              <PreviewNote light>Sample entries, shown only in development. On the live site this section stays hidden until Grandlia confirms a client and the brand approves publication.</PreviewNote>
+              <PreviewNote light>
+                Shown only in development. The brand names are placeholders for reviewing the layout: Grandlia has not confirmed events with
+                these brands, and the events, categories and photographs are samples. On the live site this section stays hidden until
+                Grandlia confirms a client and the brand approves publication.
+              </PreviewNote>
             )}
-            {/* Hairline grid: equal tiles, logos at one height in monochrome, full colour on hover. */}
-            <ul className="mt-14 grid grid-cols-2 gap-px border border-ink/10 bg-ink/10 sm:grid-cols-3 lg:grid-cols-4">
-              {brands.map((b) => (
-                <li key={b.id} className="group flex min-h-40 flex-col items-center justify-center gap-4 bg-ivory px-5 py-8 text-center md:min-h-48">
-                  {b.logo ? (
-                    <>
-                      <Photo
-                        media={b.logo}
-                        alt={`${b.brand} logo`}
-                        sizes="12rem"
-                        className="h-12 w-auto max-w-[75%] object-contain opacity-70 grayscale transition duration-700 group-hover:opacity-100 group-hover:grayscale-0 md:h-14"
-                      />
-                      <span className="text-[0.6875rem] font-medium tracking-[0.2em] text-stone uppercase">{b.brand}</span>
-                    </>
-                  ) : (
-                    // No logo supplied yet: the brand's name set in type, never a placeholder box.
-                    <span className="font-serif text-2xl leading-tight md:text-3xl">{b.brand}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <div className="mt-14 md:mt-16">
+              <BrandShowcase items={brands} labels={labels} />
+            </div>
           </div>
         </section>
       )}
 
-      {/* 2 · Video testimonials: poster first, the film downloads only when the visitor presses play (native controls). */}
+      {/* 2 · Video testimonials: poster cards; a film plays in a full-screen viewer and downloads only when played. */}
       {videos.length > 0 && (
         <section aria-labelledby="films-title" className="section bg-ink">
           <div className="container-luxe">
@@ -122,23 +112,34 @@ export default async function TestimonialsPage() {
               In their own voice.
             </h2>
             {videos.some((t) => t.demo) && (
-              <PreviewNote>Layout preview with illustrative footage, shown only in development. No client film exists yet; this section appears on the live site once a client approves one.</PreviewNote>
+              <PreviewNote>
+                Layout previews with illustrative footage, shown only in development. No client film exists yet; the name, designation and
+                brand are field labels. A film appears on the live site once its client approves it.
+              </PreviewNote>
             )}
-            {/* One film spans a comfortable width; two or more sit side by side. */}
-            <ul className={cn("mt-14 grid gap-x-8 gap-y-16", videos.length > 1 ? "md:grid-cols-2" : "max-w-4xl")}>
+            {/* One film spans a comfortable width; two sit side by side; three or more form a row of three. */}
+            <ul className={cn("mt-14 grid gap-x-8 gap-y-14", videos.length === 1 ? "max-w-4xl" : videos.length === 2 ? "md:grid-cols-2" : "md:grid-cols-2 lg:grid-cols-3")}>
               {videos.map((t) => (
                 <li key={t.id}>
-                  <figure>
+                  <figure className="flex h-full flex-col">
                     <div className="relative aspect-video overflow-hidden bg-charcoal">
-                      <VideoHighlight
+                      <VideoCard
                         src={t.video!.src}
                         title={t.video!.title}
                         duration={formatDuration(t.video!.duration)}
-                        poster={<Photo media={t.video!.poster} alt="" fill sizes="(min-width: 768px) 46vw, 100vw" className="object-cover" />}
+                        poster={
+                          <Photo
+                            media={t.video!.poster}
+                            alt=""
+                            fill
+                            sizes="(min-width: 1920px) 25vw, (min-width: 1024px) 30vw, (min-width: 768px) 46vw, 100vw"
+                            className="object-cover transition-transform duration-1400 ease-luxe group-hover:scale-[1.04]"
+                          />
+                        }
                       />
-                      <IllustrativeTag media={t.video!.poster} className="top-4 bottom-auto left-4" />
+                      <IllustrativeTag media={t.video!.poster} className="top-3 bottom-auto left-3" />
                     </div>
-                    <blockquote className="mt-7 font-serif text-title-xs leading-snug text-ivory/90 italic">{t.quote}</blockquote>
+                    <blockquote className="mt-7 mb-8 flex-1 font-serif text-xl leading-snug text-ivory/90 italic">{t.quote}</blockquote>
                     <Attribution t={t} />
                   </figure>
                 </li>
@@ -148,37 +149,33 @@ export default async function TestimonialsPage() {
         </section>
       )}
 
-      {/* 3 · Written reviews: one lead quotation, the rest as an editorial two-column index */}
-      {lead && (
+      {/* 3 · Written reviews: editorial cards of equal height */}
+      {written.length > 0 && (
         <section aria-labelledby="reviews-title" className="section bg-ivory text-ink">
           <div className="container-luxe">
             <p className="eyebrow text-bronze">Written Reviews</p>
             <h2 id="reviews-title" className="display mt-6 text-title-lg">
               What our clients remember.
             </h2>
-            {samples && (
+            {written.some((t) => t.demo) && (
               <p className="mt-8 max-w-2xl border-l-2 border-bronze/50 pl-5 text-sm leading-relaxed text-stone">
                 The reviews below are samples written to demonstrate this page. They are not real client testimonials and will be replaced by verified reviews before
                 launch.
               </p>
             )}
-            <figure data-reveal className="relative mt-16 border-t border-ink/12 pt-14 md:mt-20">
-              <span aria-hidden className="absolute top-2 -left-1 font-serif text-[7rem] leading-none text-bronze/20 select-none md:text-[9rem]">
-                &ldquo;
-              </span>
-              <blockquote className="relative max-w-5xl font-serif text-title-md leading-[1.2] italic">&ldquo;{lead.quote}&rdquo;</blockquote>
-              <Attribution t={lead} light />
-            </figure>
-            {written.length > 0 && (
-              <div className="mt-16 grid gap-x-16 gap-y-14 border-t border-ink/12 pt-14 md:grid-cols-2">
-                {written.map((t) => (
-                  <figure key={t.id} data-reveal>
-                    <blockquote className="font-serif text-title-xs leading-snug italic">&ldquo;{t.quote}&rdquo;</blockquote>
+            <ul className="mt-14 grid gap-6 md:mt-16 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+              {written.map((t) => (
+                <li key={t.id} data-reveal>
+                  <figure className="flex h-full flex-col bg-sand/55 p-8 md:p-10">
+                    <span aria-hidden className="font-serif text-7xl leading-[0.6] text-bronze/45 select-none">
+                      &ldquo;
+                    </span>
+                    <blockquote className="mt-6 mb-10 flex-1 font-serif text-title-xs leading-snug italic">{t.quote}</blockquote>
                     <Attribution t={t} light />
                   </figure>
-                ))}
-              </div>
-            )}
+                </li>
+              ))}
+            </ul>
             {/* Invite genuine feedback rather than inventing it. */}
             <div className="mt-20 flex flex-col gap-6 border-t border-ink/12 pt-10 md:flex-row md:items-center md:justify-between">
               <p className="font-serif text-2xl leading-snug md:text-3xl">
@@ -212,7 +209,7 @@ export default async function TestimonialsPage() {
             </Link>
           </div>
           <div className="mt-14">
-            <PortfolioGrid events={events} categories={portfolioCategories} labels={labels} layout="grid" />
+            <PortfolioGrid events={events} categories={portfolioCategories} labels={labels} />
           </div>
         </div>
       </section>

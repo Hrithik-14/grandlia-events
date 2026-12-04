@@ -7,7 +7,7 @@ import { pageMeta } from "@/lib/utils";
 
 export const metadata = pageMeta({
   title: "Portfolio · Previous Events",
-  description: "Previous events by Grandlia Events: weddings, celebrations, brand unveilings and entertainment experiences.",
+  description: "The Grandlia Events portfolio: weddings, celebrations, brand experiences and entertainment, each told with its photographs and setting.",
   path: "/portfolio",
 });
 
@@ -25,7 +25,7 @@ export default async function PortfolioPage() {
             Moments, <em className="text-gold">composed.</em>
           </>
         }
-        intro="Celebrations and brand moments by Grandlia, each told with its photographs, its setting and the service behind it. Entries marked Sample are illustrative concepts showing how future stories will be presented."
+        intro="Celebrations and brand moments, each told with its photographs, its setting and the service behind it. Entries marked Sample are illustrative concepts showing how Grandlia's event stories will be presented."
       />
       <section className="section bg-ivory text-ink">
         <div className="container-luxe">

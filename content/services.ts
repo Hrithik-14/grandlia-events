@@ -18,8 +18,8 @@ export const services: Service[] = [
     idealFor: "Couples and families planning a signature wedding.",
     group: "weddings",
     layout: "arch",
-    cover: m.weddingStageKerala,
-    gallery: [m.weddingFloralArch, m.weddingHallLights],
+    cover: m.weddingFloralArch,
+    gallery: [m.engagementFloralWall, m.weddingHallLights],
   },
   {
     slug: "destination-weddings",
@@ -90,8 +90,8 @@ export const services: Service[] = [
     idealFor: "Couples who want every day of the wedding to feel distinct.",
     group: "weddings",
     layout: "arch",
-    cover: m.preweddingRangoli,
-    gallery: [m.preweddingShells, m.preweddingHenna],
+    cover: m.preweddingMehendi,
+    gallery: [m.preweddingHenna, m.destinationVines],
   },
   {
     slug: "entertainment-events",
@@ -162,11 +162,10 @@ export const services: Service[] = [
     ],
     idealFor: "Brands, showrooms and founders with news to share.",
     group: "corporate",
-    // Grandlia's own unveiling (a real launch) instead of concert stock; arch frames keep the 480px originals at native size.
+    // Illustrative only: Grandlia's own unveiling photographs belong to the About page alone.
     layout: "arch",
-    // Cover differs from the unveiling event's own cover, which appears in this page's related stories.
-    cover: m.unveilingMoment,
-    gallery: [m.unveilingDrape, m.unveilingGuests],
+    cover: m.launchHaze,
+    gallery: [m.launchSpotlight, m.specialFountains],
   },
   {
     slug: "birthday-celebrations",
