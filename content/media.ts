@@ -11,6 +11,10 @@ import unveilingVenue from "@/public/media/grandlia/unveiling-venue.jpg";
  * (WordPress Photo Directory, Rawpixel, Wikimedia). Shown only to demonstrate the
  * design, always tagged "Illustrative" on the site, and to be replaced by
  * Grandlia's own photography. Full credits: public/media/illustrative/credits.json
+ *
+ * Kept out of use (files and credits stay, nothing imports them): weddingStageKerala (a deity idol and ritual lamps
+ * on the stage), preweddingRangoli (a rangoli of ritual diyas) and preweddingShells (ritual shells). Religious
+ * iconography and ceremony items are not used as general event photography.
  */
 import birthdayBalloonsImg from "@/public/media/illustrative/birthday/birthdayBalloons.jpg";
 import birthdayCakeImg from "@/public/media/illustrative/birthday/birthdayCake.jpg";
@@ -49,8 +53,6 @@ import launchSpotlightImg from "@/public/media/illustrative/launch/launchSpotlig
 import menuFeatureImg from "@/public/media/illustrative/ambience/menuFeature.jpg";
 import preweddingHennaImg from "@/public/media/illustrative/pre-wedding/preweddingHenna.jpg";
 import preweddingMehendiImg from "@/public/media/illustrative/pre-wedding/preweddingMehendi.jpg";
-import preweddingRangoliImg from "@/public/media/illustrative/pre-wedding/preweddingRangoli.jpg";
-import preweddingShellsImg from "@/public/media/illustrative/pre-wedding/preweddingShells.jpg";
 import privateCandelabraImg from "@/public/media/illustrative/private/privateCandelabra.jpg";
 import privateCandlelightImg from "@/public/media/illustrative/private/privateCandlelight.jpg";
 import privateCandlesImg from "@/public/media/illustrative/private/privateCandles.jpg";
@@ -59,11 +61,12 @@ import specialFountainsImg from "@/public/media/illustrative/special/specialFoun
 import specialLightTunnelImg from "@/public/media/illustrative/special/specialLightTunnel.jpg";
 import specialSparklersImg from "@/public/media/illustrative/special/specialSparklers.jpg";
 import fireworksFilmPosterImg from "@/public/media/illustrative/video/underwater-fireworks-poster.jpg";
+import fireworksFilmPoster2Img from "@/public/media/illustrative/video/underwater-fireworks-poster-2.jpg";
+import fireworksFilmPoster3Img from "@/public/media/illustrative/video/underwater-fireworks-poster-3.jpg";
 import venuePalaceHallImg from "@/public/media/illustrative/venues/venuePalaceHall.jpg";
 import weddingFloralArchImg from "@/public/media/illustrative/weddings/weddingFloralArch.jpg";
 import weddingGardenNightImg from "@/public/media/illustrative/weddings/weddingGardenNight.jpg";
 import weddingHallLightsImg from "@/public/media/illustrative/weddings/weddingHallLights.jpg";
-import weddingStageKeralaImg from "@/public/media/illustrative/weddings/weddingStageKerala.jpg";
 
 const own = (src: Media["src"], file: string, alt: string): Media => ({ src, file, alt, origin: "grandlia" });
 const stock = (src: Media["src"], file: string, alt: string, creator: string, source: string, license: string, url: string): Media => ({
@@ -116,8 +119,6 @@ export const media = {
   menuFeature: stock(menuFeatureImg, "media/illustrative/ambience/menuFeature.jpg", "A curtain of warm fairy lights cascading through a tree", "iruiz90693", "wordpress", "CC0 1.0", "https://wordpress.org/photos/photo/6656adafb8/"),
   preweddingHenna: stock(preweddingHennaImg, "media/illustrative/pre-wedding/preweddingHenna.jpg", "A bride's hands with intricate mehendi, red bangles and jewellery", "Unknown", "rawpixel", "CC0 1.0", "https://www.rawpixel.com/image/6039732/photo-image-public-domain-hand-celebration"),
   preweddingMehendi: stock(preweddingMehendiImg, "media/illustrative/pre-wedding/preweddingMehendi.jpg", "An artist applying mehendi to a guest's hand", "Bibek KC", "wordpress", "CC0 1.0", "https://wordpress.org/photos/photo/416a11c7f0/"),
-  preweddingRangoli: stock(preweddingRangoliImg, "media/illustrative/pre-wedding/preweddingRangoli.jpg", "A floral rangoli of petals and diyas seen from above", "Chandra M", "wordpress", "CC0 1.0", "https://wordpress.org/photos/photo/893655452a/"),
-  preweddingShells: stock(preweddingShellsImg, "media/illustrative/pre-wedding/preweddingShells.jpg", "Hennaed hands holding ritual shells over a red silk sari", "Anis", "wordpress", "CC0 1.0", "https://wordpress.org/photos/photo/39065bf0ab/"),
   privateCandelabra: stock(privateCandelabraImg, "media/illustrative/private/privateCandelabra.jpg", "A gilded crystal candelabra on a marble surface", "Fiza Adil", "wordpress", "CC0 1.0", "https://wordpress.org/photos/photo/7266a33b9e/"),
   privateCandlelight: stock(privateCandlelightImg, "media/illustrative/private/privateCandlelight.jpg", "Two glass tealights glowing on a warm wooden table", "Roy Tanck", "wordpress", "CC0 1.0", "https://wordpress.org/photos/photo/718636f685/"),
   privateCandles: stock(privateCandlesImg, "media/illustrative/private/privateCandles.jpg", "A long candlelit dinner table in a darkened room", "Unknown", "rawpixel", "CC0 1.0", "https://www.rawpixel.com/image/5975657/bless-all"),
@@ -126,12 +127,14 @@ export const media = {
   specialLightTunnel: stock(specialLightTunnelImg, "media/illustrative/special/specialLightTunnel.jpg", "A tunnel of fairy lights over a red carpet entrance at night", "bezils", "wordpress", "CC0 1.0", "https://wordpress.org/photos/photo/859694919e/"),
   /** Poster frame of the illustrative highlight film (same source and licence as the film). */
   fireworksFilmPoster: stock(fireworksFilmPosterImg, "media/illustrative/video/underwater-fireworks-poster.jpg", "Golden fireworks bursting low over the sea at night, watched by a crowd on the shore", "Yoshi Canopus", "wikimedia", "CC0 1.0", "https://commons.wikimedia.org/wiki/File:Kamakura_underwater_fireworks_2.webm"),
+  /** Two more frames of the same film, so the video-testimonial layout previews are not three identical thumbnails. */
+  fireworksFilmPoster2: stock(fireworksFilmPoster2Img, "media/illustrative/video/underwater-fireworks-poster-2.jpg", "A red firework bursting over the sea at night, watched by a crowd on the shore", "Yoshi Canopus", "wikimedia", "CC0 1.0", "https://commons.wikimedia.org/wiki/File:Kamakura_underwater_fireworks_2.webm"),
+  fireworksFilmPoster3: stock(fireworksFilmPoster3Img, "media/illustrative/video/underwater-fireworks-poster-3.jpg", "A wide golden firework fanning out over the sea, smoke drifting behind it", "Yoshi Canopus", "wikimedia", "CC0 1.0", "https://commons.wikimedia.org/wiki/File:Kamakura_underwater_fireworks_2.webm"),
   specialSparklers: stock(specialSparklersImg, "media/illustrative/special/specialSparklers.jpg", "A hand holding a bright sparkler in the dark", "mdburnette", "wordpress", "CC0 1.0", "https://wordpress.org/photos/photo/45362040ee/"),
   venuePalaceHall: stock(venuePalaceHallImg, "media/illustrative/venues/venuePalaceHall.jpg", "A grand hall with an ornate ceiling, arched windows and chandeliers", "Chetan Prajapati", "wordpress", "CC0 1.0", "https://wordpress.org/photos/photo/9865c3f579/"),
   weddingFloralArch: stock(weddingFloralArchImg, "media/illustrative/weddings/weddingFloralArch.jpg", "A wedding stage with a floral arch, tufted sofa and soft white drapes", "Sharankrishna VP", "wordpress", "CC0 1.0", "https://wordpress.org/photos/photo/7256540432/"),
   weddingGardenNight: stock(weddingGardenNightImg, "media/illustrative/weddings/weddingGardenNight.jpg", "Garden trees strung with warm lights for an evening celebration", "Alina Kakshapati", "wordpress", "CC0 1.0", "https://wordpress.org/photos/photo/25668cbcad/"),
   weddingHallLights: stock(weddingHallLightsImg, "media/illustrative/weddings/weddingHallLights.jpg", "A timber-beamed reception hall with long tables beneath warm string lights", "Unknown", "rawpixel", "CC0 1.0", "https://www.rawpixel.com/image/3283656/free-photo-image-wedding-ballroom-room"),
-  weddingStageKerala: stock(weddingStageKeralaImg, "media/illustrative/weddings/weddingStageKerala.jpg", "A Kerala wedding stage with carved gold panels, white drapes and a floral border", "Ajith R N", "wordpress", "CC0 1.0", "https://wordpress.org/photos/photo/9606572964/"),
 
 } satisfies Record<string, Media>;
 

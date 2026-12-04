@@ -3,7 +3,7 @@ import Link from "next/link";
 import { EventCard } from "@/components/event-card";
 import { ArrowRight, ArrowUpRight, Phone } from "@/components/icons";
 import { ArticleCard, ArticleRow } from "@/components/articles";
-import { ClientIndex, ContactCta, Testimonials } from "@/components/sections";
+import { BrandShowcase, ContactCta, Testimonials } from "@/components/sections";
 import { IllustrativeTag, Photo, Rosette, SectionIntro } from "@/components/ui";
 import { media } from "@/content/media";
 import { eventGroups } from "@/content/services";
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 // Wide, high-resolution frames only: the hero fills the viewport at every size.
 const slides = [
-  { media: media.weddingStageKerala, caption: "Wedding stages" },
+  { media: media.weddingFloralArch, caption: "Wedding stages" },
   { media: media.destinationVines, caption: "Destination dinners" },
   { media: media.djBooth, caption: "Live entertainment" },
   { media: media.specialFireworks, caption: "Grand finales" },
@@ -32,7 +32,7 @@ const slides = [
 // Mosaic, one tile per service family: a wide frame and a tall portrait (right), two smaller frames below.
 // Rows have fixed heights on desktop so every edge aligns. Tiles open the family on the services page.
 const showcase: { media: Media; title: string; group: EventGroup; className: string; small?: boolean }[] = [
-  { media: media.weddingFloralArch, title: "Weddings & Rituals", group: "weddings", className: "col-span-2 aspect-[16/10] lg:col-span-7" },
+  { media: media.engagementStage, title: "Weddings & Rituals", group: "weddings", className: "col-span-2 aspect-[16/10] lg:col-span-7" },
   { media: media.entertainmentStageLights, title: "Live Entertainment", group: "entertainment", className: "col-span-2 aspect-[4/5] sm:aspect-[16/11] lg:col-span-5 lg:row-span-2" },
   { media: media.corporateGala, title: "Brand Evenings", group: "corporate", className: "aspect-[4/5] sm:aspect-[4/3] lg:col-span-4", small: true },
   { media: media.birthdayTable, title: "Private Milestones", group: "celebrations", className: "aspect-[4/5] sm:aspect-[4/3] lg:col-span-3", small: true },
@@ -49,8 +49,8 @@ const settings = [
 
 export default async function HomePage() {
   const [services, events, articles, clients] = await Promise.all([getServices(), getEvents(), getArticles(), getClientExperiences()]);
-  const feature = events.find((e) => e.featured);
-  const samples = events.filter((e) => !e.featured).slice(0, 2);
+  // Featured (real) events first, then samples.
+  const previous = [...events.filter((e) => e.featured), ...events.filter((e) => !e.featured)].slice(0, 2);
   const labels = Object.fromEntries(services.map((s) => [s.slug, s.title]));
   const family = Object.fromEntries(eventGroups.map((g) => [g.id, g.label]));
 
@@ -66,6 +66,7 @@ export default async function HomePage() {
           logo: `${site.url}/icon.png`,
           description: site.description,
           telephone: site.phones[0].display,
+          address: { "@type": "PostalAddress", addressLocality: site.address.locality, addressRegion: site.address.region, addressCountry: site.address.countryCode },
           areaServed: ["India", "Worldwide"],
           sameAs: [site.instagram.url],
         })}
@@ -116,7 +117,8 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <div className="absolute inset-x-0 bottom-0">
+        {/* data-corner-clear: the floating actions make way while this strip (with its imagery disclosure) is in their corner. */}
+        <div data-corner-clear className="absolute inset-x-0 bottom-0">
           <div className="container-luxe flex items-center justify-between gap-6 border-t border-ivory/10 py-5">
             {/* From lg only: at tablet widths the four captions pushed the "Illustrative imagery" disclosure off-screen. */}
             <ol aria-hidden className="hidden gap-8 lg:flex">
@@ -134,7 +136,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2 · Brand introduction (Grandlia's own photography) */}
+      {/* 2 · Brand introduction. Grandlia's own unveiling photographs belong to the About page only. */}
       <section className="section bg-ivory text-ink">
         <div className="container-luxe">
           <p data-reveal className="display mx-auto max-w-5xl text-center text-title-md leading-[1.12]">
@@ -142,12 +144,12 @@ export default async function HomePage() {
             detail is designed to be <em className="text-bronze">felt</em>.
           </p>
           <div className="mt-24 grid items-center gap-14 lg:grid-cols-12 lg:gap-20">
-            {/* Capped at the photo's native 480px width so it is never upscaled. */}
-            <figure data-unveil className="mx-auto w-full max-w-[480px] lg:col-span-5">
+            <figure data-unveil className="mx-auto w-full max-w-[30rem] lg:col-span-5">
               <div className="arch relative aspect-[3/4] overflow-hidden bg-sand">
-                <Photo media={media.unveilingGuests} fill quality={90} sizes="(min-width: 1024px) 34vw, 90vw" className="object-cover" />
+                <Photo media={media.venuePalaceHall} fill sizes="(min-width: 1920px) 25vw, (min-width: 1024px) 30rem, 90vw" className="object-cover" />
+                <IllustrativeTag media={media.venuePalaceHall} />
               </div>
-              <figcaption className="mt-4 text-center text-xs tracking-[0.24em] text-stone uppercase">The Grandlia unveiling</figcaption>
+              <figcaption className="mt-4 text-center text-xs tracking-[0.24em] text-stone uppercase">Every guest, expected</figcaption>
             </figure>
             <div className="lg:col-span-6 lg:col-start-7">
               <p className="eyebrow text-bronze">The House of Grandlia</p>
@@ -283,53 +285,23 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 6 · Previous events: Grandlia's own unveiling first, then two portfolio entries; captions kept minimal */}
-      {feature && (
+      {/* 6 · Previous events: Grandlia's real events lead (featured) once published; until then, labelled sample entries. */}
+      {previous.length > 0 && (
         <section className="section bg-charcoal">
           <div className="container-luxe">
             <div className="flex flex-wrap items-end justify-between gap-8">
-              <SectionIntro eyebrow="Previous Events" title={feature.title} />
+              <SectionIntro eyebrow="Previous Events" title="Moments, composed." />
               <Link href="/portfolio" className="btn btn-sweep">
                 View Portfolio
               </Link>
             </div>
-            <div className="mt-16 grid gap-8 lg:grid-cols-12 lg:gap-12">
-              {/* Four of twelve columns keeps Grandlia's 480px photograph at or below its native size. */}
-              <figure className="mx-auto w-full max-w-[480px] lg:col-span-4">
-                <Link href={`/portfolio/${feature.slug}`} data-unveil className="group relative block aspect-[3/4] overflow-hidden" aria-label={`View ${feature.title}`}>
-                  <Photo
-                    media={media.unveilingMoment}
-                    fill
-                    quality={90}
-                    sizes="(min-width: 1024px) 28vw, 100vw"
-                    className="object-cover transition-transform duration-1400 ease-luxe group-hover:scale-105"
-                  />
-                </Link>
-                <figcaption className="mt-4 text-[0.625rem] tracking-[0.22em] text-mist uppercase">Grandlia&rsquo;s own photography</figcaption>
-              </figure>
-              <div className="flex flex-col justify-between gap-12 lg:col-span-8">
-                <div className="grid grid-cols-2 items-end gap-6 md:gap-10">
-                  {/* px cap: on large screens the column outgrows the 480px original. */}
-                  <div data-unveil className="relative aspect-[3/4] w-full max-w-[480px] overflow-hidden">
-                    <Photo media={media.unveilingVenue} fill quality={90} sizes="(min-width: 1024px) 26vw, 50vw" className="object-cover" />
-                  </div>
-                  <p data-reveal className="font-serif text-title-xs leading-snug text-ivory/85 italic">
-                    “One setting, one gesture, and nothing that did not need to be there.”
-                  </p>
-                </div>
-                <div data-reveal>
-                  <p className="lead max-w-2xl border-t border-ivory/10 pt-8 text-ivory/75">{feature.summary}</p>
-                  <Link
-                    href={`/portfolio/${feature.slug}`}
-                    className="link-line link-cta mt-10 text-gold"
-                  >
-                    View the story <ArrowRight className="size-4" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-            <ul className="mt-20 grid gap-x-8 gap-y-14 md:grid-cols-2">
-              {samples.map((e) => (
+            {previous.every((e) => e.sample) && (
+              <p className="mt-8 max-w-2xl border-l-2 border-gold/50 pl-5 text-sm leading-relaxed text-mist">
+                Sample entries with illustrative imagery, showing how Grandlia&rsquo;s event stories will be presented.
+              </p>
+            )}
+            <ul className="mt-16 grid gap-x-8 gap-y-14 md:grid-cols-2">
+              {previous.map((e) => (
                 <li key={e.slug} data-reveal>
                   <EventCard event={e} label={labels[e.service]} />
                 </li>
@@ -414,7 +386,7 @@ export default async function HomePage() {
               <p className="text-lg leading-relaxed text-stone lg:col-span-4 lg:col-start-9">Companies and brands Grandlia has organised events for, published with each client&rsquo;s approval.</p>
             </div>
             <div className="mt-16">
-              <ClientIndex items={clients} labels={labels} />
+              <BrandShowcase items={clients} labels={labels} />
             </div>
           </div>
         </section>

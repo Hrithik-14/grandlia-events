@@ -8,7 +8,7 @@ import { formatDate, pageMeta, readingMinutes } from "@/lib/utils";
 
 export const metadata = pageMeta({
   title: "Journal",
-  description: "Notes on celebration, design and hospitality from Grandlia Events: venues, weddings, unveilings and the details that make them memorable.",
+  description: "Notes on celebration, design and hospitality from Grandlia Events: venues, weddings, celebrations and the details that make them memorable.",
   path: "/journal",
 });
 

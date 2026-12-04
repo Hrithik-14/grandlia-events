@@ -10,8 +10,7 @@ const dataUrl = async (file: string, type: string) =>
 
 const logos = {
   events: { file: "brand/grandlia-logo-events.png", width: 276, height: 70 },
-  /** The supplied master logo, which names both businesses. */
-  rentals: { file: "brand/grandlia-logo.png", width: 232, height: 56 },
+  rentals: { file: "brand/grandlia-logo-rentals-light.png", width: 282, height: 70 },
 };
 
 /** Branded 1200×630 share image: photograph on the left, title and logo on the right. */

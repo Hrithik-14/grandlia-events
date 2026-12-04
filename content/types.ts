@@ -62,7 +62,10 @@ export type PortfolioEvent = {
 };
 
 export type Video = {
-  /** MP4 (H.264, web-optimised) path under /public today; a CDN URL later. */
+  /**
+   * A video file (MP4, H.264, web-optimised: a path under /public or a CDN URL), or a YouTube or Vimeo link
+   * (watch, share, Shorts or embed URL), which plays in that provider's player. See lib/video.ts.
+   */
   src: string;
   /** A frame from the film. Its origin and credit apply to the film itself. */
   poster: Media;
@@ -96,6 +99,8 @@ export type Testimonial = {
   /** The client's words; for a video testimonial, a short description of the film. */
   quote: string;
   name: string;
+  /** Designation, e.g. "Marketing Head", only once the client has confirmed it. */
+  role?: string;
   /** Event type, e.g. "Luxury Wedding". */
   context: string;
   /** Event or brand name, only once the client has approved publishing it. */
@@ -151,14 +156,12 @@ export type Partner = {
 /** Payload the contact form will POST to the backend API once it exists. */
 export type EnquiryInput = {
   name: string;
-  email: string;
+  /** E.164, e.g. "+919876543210" (international phone field). */
   phone: string;
+  /** A Service slug, or "other". */
   service: string;
-  location: string;
-  date: string;
-  guests: string;
-  budget: string;
-  message: string;
+  /** The visitor's description of the occasion; required when `service` is "other". */
+  details: string;
 };
 
 /** A Grandlia Rentals product family. */

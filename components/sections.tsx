@@ -95,71 +95,62 @@ export async function Testimonials() {
   );
 }
 
-/** Client logo, or a neutral plate until the brand supplies one. */
-export function BrandMark({ client, className }: { client: ClientExperience; className?: string }) {
-  if (client.logo) return <Photo media={client.logo} alt={`${client.brand} logo`} className={cn("h-10 w-auto object-contain", className)} />;
-  return (
-    <span className={cn("inline-flex h-10 items-center rounded-full border border-current/30 px-4 text-[0.625rem] font-medium tracking-[0.24em] uppercase", className)}>
-      Brand logo
-    </span>
-  );
-}
-
 /**
- * Selected clients as an editorial index: on desktop the photograph of the hovered or focused entry
- * fades into one large frame (CSS only); on phones each entry carries its own photograph.
+ * Client brands as a photo-led grid on a light section: the event photograph, then the event category and location,
+ * the brand and the event. A logo (only when the brand has supplied and approved one) sits on an ivory plate over the
+ * photograph in its own colours; without one the brand's name, set in type, carries the card: no placeholder boxes.
+ * Each card opens the related portfolio entry.
  */
-export function ClientIndex({ items, labels }: { items: ClientExperience[]; labels: Record<string, string> }) {
+export function BrandShowcase({ items, labels }: { items: ClientExperience[]; labels: Record<string, string> }) {
   return (
-    <div className="relative lg:grid lg:grid-cols-12 lg:gap-16">
-      <ol className="border-t border-ink/12 lg:col-span-6 lg:col-start-7">
-        {items.map((c, i) => {
-          const body = (
-            <>
-              <span className="font-sans text-xs tracking-[0.2em] text-bronze">{String(i + 1).padStart(2, "0")}</span>
-              <span>
-                <span className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.6875rem] font-medium tracking-[0.22em] text-stone uppercase">
-                  <BrandMark client={c} className="h-8 px-3 text-[0.5625rem]" />
-                  {c.brand}
-                </span>
-                <span className="display mt-4 block text-title-sm transition-colors group-hover/row:text-bronze">{c.eventTitle}</span>
-                <span className="mt-2 block text-sm text-stone">
-                  {labels[c.service]} · {c.location}
-                </span>
-                {c.status === "sample" && <SampleBadge className="mt-4 text-stone">Sample · awaiting confirmation</SampleBadge>}
-              </span>
-              {c.portfolio && <ArrowUpRight className="mt-1 size-6 text-bronze transition-transform duration-500 group-hover/row:rotate-45" />}
-            </>
-          );
-          const row = "grid grid-cols-[2.5rem_1fr_auto] items-start gap-4 py-8 md:grid-cols-[3.5rem_1fr_auto]";
-          return (
-            <li key={c.id} className="group/row border-b border-ink/12">
+    <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-16">
+      {items.map((c) => {
+        const body = (
+          <>
+            <div className="relative aspect-[4/3] overflow-hidden bg-sand">
               {c.cover && (
-                <div
-                  aria-hidden
-                  className={cn(
-                    "relative mt-8 aspect-[16/10] overflow-hidden lg:pointer-events-none lg:absolute lg:inset-y-0 lg:left-0 lg:mt-0 lg:aspect-auto lg:w-[calc(50%-2rem)] lg:transition-opacity lg:duration-700 lg:ease-luxe",
-                    // The first entry is the default picture; a hovered or focused entry fades in above it.
-                    i === 0 ? "lg:opacity-100" : "lg:opacity-0",
-                    "lg:group-focus-within/row:z-10 lg:group-focus-within/row:opacity-100 lg:group-hover/row:z-10 lg:group-hover/row:opacity-100",
-                  )}
-                >
-                  <Photo media={c.cover} alt="" fill sizes="(min-width: 1024px) 42vw, 100vw" className="object-cover" />
-                  <IllustrativeTag media={c.cover} />
-                </div>
+                <Photo
+                  media={c.cover}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1920px) 25vw, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, 100vw"
+                  className="object-cover transition-transform duration-1400 ease-luxe group-hover:scale-[1.04]"
+                />
               )}
-              {c.portfolio ? (
-                <Link href={`/portfolio/${c.portfolio}`} className={row}>
-                  {body}
-                </Link>
-              ) : (
-                <div className={row}>{body}</div>
+              {c.logo && (
+                <span className="absolute bottom-4 left-4 flex h-14 items-center rounded-sm bg-ivory/95 px-4 shadow-sm">
+                  <Photo media={c.logo} alt={`${c.brand} logo`} sizes="10rem" className="h-8 w-auto max-w-[9rem] object-contain" />
+                </span>
               )}
-            </li>
-          );
-        })}
-      </ol>
-    </div>
+              <IllustrativeTag media={c.cover} className="top-4 bottom-auto left-4" />
+            </div>
+            <div className="mt-5 flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="eyebrow text-bronze">
+                  {labels[c.service]}
+                  <span className="text-stone"> · {c.location}</span>
+                </p>
+                <h3 className="display mt-3 text-title-xs leading-tight transition-colors duration-500 group-hover:text-bronze">{c.brand}</h3>
+                <p className="mt-1.5 text-stone">{c.eventTitle}</p>
+                {c.status === "sample" && <SampleBadge className="mt-4 text-stone">Internal preview · not a confirmed client</SampleBadge>}
+              </div>
+              {c.portfolio && <ArrowUpRight className="mt-6 size-5 shrink-0 text-bronze transition-transform duration-500 group-hover:rotate-45" />}
+            </div>
+          </>
+        );
+        return (
+          <li key={c.id}>
+            {c.portfolio ? (
+              <Link href={`/portfolio/${c.portfolio}`} className="group block">
+                {body}
+              </Link>
+            ) : (
+              body
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

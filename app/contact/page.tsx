@@ -1,8 +1,9 @@
 import { type ReactNode, Suspense } from "react";
 import { EnquiryForm } from "@/components/enquiry-form";
-import { ArrowRight, Instagram, Mail, MapPin, Phone, WhatsApp } from "@/components/icons";
+import { ArrowRight, ArrowUpRight, Instagram, Mail, MapPin, Phone, WhatsApp } from "@/components/icons";
+import { LocationMap } from "@/components/location-map";
 import { PageHero } from "@/components/ui";
-import { site, whatsappHref } from "@/content/site";
+import { directionsHref, mapsHref, site, whatsappHref } from "@/content/site";
 import { getServices } from "@/lib/cms";
 import { pageMeta } from "@/lib/utils";
 
@@ -71,16 +72,20 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
         </div>
       </PageHero>
 
-      <section id="your-event" data-contact-zone aria-labelledby="your-event-title" className="section scroll-mt-16 bg-ivory text-ink">
-        <div className="container-luxe grid gap-20 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-7">
-            <p className="eyebrow text-bronze">Planning an event?</p>
+      {/*
+        The enquiry form, reached from every "Plan Your Event" button (/contact#your-event). The anchor is the content, not
+        the section, and scroll-margin keeps the heading clear of the fixed navigation; the column rises in as the page opens.
+      */}
+      <section data-contact-zone aria-labelledby="your-event-title" className="section bg-ivory text-ink">
+        <div id="your-event" className="container-luxe grid scroll-mt-28 gap-20 lg:grid-cols-12 lg:gap-12">
+          <div data-enquiry className="animate-rise lg:col-span-7">
+            <p className="eyebrow text-bronze">Plan Your Event</p>
             <h2 id="your-event-title" className="display mt-6 text-title-md">
               Tell us about your occasion.
             </h2>
             <p className="lead mt-6 max-w-xl text-stone">
-              Share the occasion, the date, the place and roughly how many guests in three short steps. Nothing is sent until you choose to
-              send it.
+              Your name, a number to reach you on and the occasion are all we need to begin. We prepare your message for WhatsApp;
+              nothing is stored on this website.
             </p>
             <div className="mt-12">
               <Suspense fallback={<EnquiryForm services={services} />}>
@@ -89,7 +94,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
             </div>
           </div>
 
-          {/* Only confirmed details are listed; email and a map appear once Grandlia supplies them (site.ts). */}
+          {/* Only confirmed details are listed; email appears once Grandlia supplies it (site.ts). */}
           <div className="lg:col-span-4 lg:col-start-9">
             <h2 className="display text-title-sm">Speak to the team</h2>
             <dl className="mt-8 divide-y divide-ink/12 border-y border-ink/12">
@@ -118,13 +123,12 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
                 </a>
               </Row>
               <Row icon={<MapPin className="size-4" />} label="Based in">
-                {site.location}
+                <a href="#location" className="link-line">
+                  {site.location}
+                </a>
                 <span className="mt-1 block font-sans text-base text-stone">Events across {site.serviceArea}</span>
               </Row>
             </dl>
-            {site.mapEmbedUrl && (
-              <iframe title="Grandlia studio location" src={site.mapEmbedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="mt-8 aspect-[4/3] w-full border-0 grayscale" />
-            )}
 
             <h2 className="eyebrow mt-16 text-bronze">What happens next</h2>
             <ol className="mt-8 space-y-8">
@@ -138,6 +142,39 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
                 </li>
               ))}
             </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* Location: the address and Google Maps links always; the interactive map when the API key works (LocationMap). */}
+      <section id="location" aria-labelledby="location-title" className="section scroll-mt-16 bg-ink">
+        <div className="container-luxe grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-4">
+            <p className="eyebrow">Find Us</p>
+            <h2 id="location-title" className="display mt-6 text-title-md">
+              {site.address.locality}, <em className="text-gold">{site.address.district}.</em>
+            </h2>
+            <address className="mt-8 border-l border-gold/40 pl-5 text-lg leading-relaxed text-ivory/80 not-italic">
+              {site.name}
+              <br />
+              {site.address.locality}, {site.address.district}
+              <br />
+              {site.address.region}, {site.address.country}
+            </address>
+            <p className="mt-6 text-sm leading-relaxed text-mist">Events across {site.serviceArea}.</p>
+            <div className="mt-10 flex flex-wrap gap-4">
+              <a href={directionsHref} target="_blank" rel="noopener noreferrer" className="btn btn-gold rounded-full">
+                <MapPin className="size-4" /> Get Directions
+              </a>
+              <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="btn btn-sweep rounded-full">
+                Google Maps <ArrowUpRight className="size-4" />
+              </a>
+            </div>
+          </div>
+          <div className="lg:col-span-8">
+            <div className="relative aspect-[4/3] overflow-hidden border border-gold/25 bg-charcoal sm:aspect-[16/10]">
+              <LocationMap center={site.map} label={`${site.address.locality}, ${site.address.district}, ${site.address.region}`} mapsHref={mapsHref} />
+            </div>
           </div>
         </div>
       </section>

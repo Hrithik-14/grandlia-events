@@ -4,33 +4,9 @@ import type { Article } from "./types";
 /*
  * DEMO CONTENT: sample editorial articles written for client review ("sample: true").
  * They are labelled on the site, kept out of the sitemap and marked noindex.
+ * The Grandlia logo unveiling is told only on the About page, never here (its old article URL redirects in next.config.ts).
  */
 export const articles: Article[] = [
-  {
-    slug: "the-art-of-the-unveiling",
-    title: "The Art of the Unveiling",
-    excerpt:
-      "A reveal lasts a few seconds. Staging one that people remember takes far longer, and far more restraint.",
-    category: "Brand Moments",
-    publishedAt: "2026-11-18",
-    author: "Grandlia Editorial",
-    cover: media.unveilingDrape,
-    featured: true,
-    sample: true,
-    body: [
-      { type: "p", text: "Every unveiling is a promise compressed into a single moment. A name, a product, a set of keys: whatever lies beneath the fabric, the room has gathered to see it for the first time, and it can only ever be seen for the first time once." },
-      { type: "h2", text: "Begin with the setting" },
-      { type: "p", text: "The most memorable reveals borrow gravity from their surroundings. A heritage façade, a garden at golden hour or a darkened hall pierced by a single beam of light does half of the storytelling before anyone speaks. We choose the setting first, then design everything else to serve it." },
-      { type: "h2", text: "Edit until it is quiet" },
-      { type: "p", text: "It is tempting to add more flowers, more lights and more effects. The strongest unveilings do the opposite. A single drape of champagne satin, a clean easel, a red carpet that tells guests exactly where to look: when every element earns its place, the reveal has nothing to compete with." },
-      { type: "quote", text: "The fabric falls in a second. Everything before it is choreography." },
-      { type: "h2", text: "Choreograph the second" },
-      { type: "p", text: "Who stands where, when the music softens, which way the fabric falls, where the photographers wait: these decisions are rehearsed so that the moment itself feels completely natural. Guests should sense spontaneity. The team should feel none." },
-      { type: "h2", text: "Design for the second audience" },
-      { type: "p", text: "Every reveal now has two audiences: the people in the room, and the many more who will see it on a screen. Framing, light and timing are planned for both, so that the image that travels is as considered as the moment that was lived." },
-      { type: "p", text: "A reveal is brief. Done well, it becomes the image an entire brand, or an entire family, returns to for years." },
-    ],
-  },
   {
     slug: "choosing-a-venue-with-a-sense-of-occasion",
     title: "Choosing a Venue with a Sense of Occasion",

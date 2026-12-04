@@ -56,8 +56,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </ViewTransition>
         </main>
         <Chrome events={<Footer />} rentals={<RentalsFooter />} />
-        {/* Persistent WhatsApp contact (proposal: WhatsApp and click-to-call on every page). */}
-        <Chrome events={<QuickContact href={whatsappHref()} />} rentals={<QuickContact href={whatsappHref(rentalsHello)} />} />
+        {/* Persistent "Plan Your Event" and WhatsApp contact; Grandlia Rentals keeps its own request form and greeting. */}
+        <Chrome events={<QuickContact href={whatsappHref()} plan />} rentals={<QuickContact href={whatsappHref(rentalsHello)} />} />
       </body>
     </html>
   );

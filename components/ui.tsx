@@ -96,7 +96,7 @@ export function PageHero({ eyebrow, title, intro, crumbs, brand, children }: { e
   return (
     <section className="relative isolate overflow-hidden bg-ink pt-40 pb-20 md:pt-52 md:pb-28">
       <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_70%_at_85%_0%,rgb(198_166_107/0.15),transparent_70%)]" />
-      <Rosette className={cn("absolute -right-16 -bottom-24 -z-10 size-[26rem] text-gold/10 md:right-[4vw]", brand && "lg:hidden")} />
+      {!brand && <Rosette className="absolute -right-16 -bottom-24 -z-10 size-[26rem] text-gold/10 md:right-[4vw]" />}
       <div className={cn("container-luxe", brand && "lg:grid lg:grid-cols-12 lg:items-center lg:gap-12")}>
         <div className={cn(brand && "lg:col-span-8")}>
           {crumbs && <Breadcrumbs items={crumbs} className="mb-10 animate-fade" />}

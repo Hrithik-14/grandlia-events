@@ -7,31 +7,9 @@ const sampleDetails = (concept: string) => [
   { label: "Imagery", value: "Illustrative" },
 ];
 
-// Display order: the featured (genuine) event first, then samples interleaved across categories.
+// Display order: samples interleaved across categories. Grandlia's real events go first, with `featured: true`.
+// The Grandlia logo unveiling is not a portfolio entry: it is told only on the About page (app/about/page.tsx).
 export const events: PortfolioEvent[] = [
-  {
-    slug: "grandlia-unveiling",
-    title: "The Grandlia Unveiling",
-    service: "product-launches",
-    group: "corporate",
-    location: "Kerala, India", // TODO(client): confirm venue and location
-    summary:
-      "The moment the Grandlia name was revealed: staged in the grounds of a heritage palace, with a champagne-satin drape, a red carpet and a single, deliberate reveal.",
-    story: [
-      "Every brand has a first public moment. For Grandlia, it was staged with the restraint we bring to every celebration: one setting, one gesture, and nothing that did not need to be there.",
-      "The sign stood on a timber easel before the white façade and palms of a heritage palace, wrapped in champagne satin above a red carpet. As the drape fell, the gathered guests saw the name for the first time, framed by the quiet grandeur of the palace grounds.",
-      "It was a small ceremony, but it holds the idea behind all of our work: an occasion should look effortless, feel personal and be remembered exactly as it was intended.",
-    ],
-    details: [
-      { label: "Occasion", value: "Brand unveiling" },
-      { label: "Setting", value: "Heritage palace grounds" },
-      { label: "Signature moment", value: "A satin-draped reveal" },
-      { label: "Palette", value: "Champagne satin, deep red, natural timber" },
-    ],
-    cover: m.unveilingVenue,
-    gallery: [m.unveilingVenue, m.unveilingDrape, m.unveilingGuests, m.unveilingMoment],
-    featured: true,
-  },
   {
     slug: "garden-wedding-by-night",
     title: "A Garden Wedding by Night",
@@ -42,7 +20,7 @@ export const events: PortfolioEvent[] = [
     story: ["A concept for an evening wedding in a private garden: lit canopies overhead, a floral stage at the far end of the lawn, and a long dinner under the trees."],
     details: sampleDetails("Evening garden wedding"),
     cover: m.weddingGardenNight,
-    gallery: [m.weddingGardenNight, m.weddingFloralArch, m.weddingHallLights, m.weddingStageKerala],
+    gallery: [m.weddingGardenNight, m.weddingFloralArch, m.weddingHallLights, m.engagementFloralWall],
     sample: true,
   },
   {
@@ -120,7 +98,7 @@ export const events: PortfolioEvent[] = [
     story: ["A concept for an outdoor haldi: a canopy of saffron and fuchsia fabric, marigold everywhere, and seating designed so elders are close to the couple."],
     details: sampleDetails("Outdoor morning haldi"),
     cover: m.haldiMandap,
-    gallery: [m.haldiMandap, m.haldiCanopy, m.haldiMarigold, m.preweddingRangoli],
+    gallery: [m.haldiMandap, m.haldiCanopy, m.haldiMarigold, m.destinationBanquet],
     sample: true,
   },
   {
@@ -133,7 +111,7 @@ export const events: PortfolioEvent[] = [
     story: ["A concept for a mehendi afternoon: low seating, shade, henna artists at every corner and a playlist that slowly builds toward the evening."],
     details: sampleDetails("Mehendi gathering"),
     cover: m.preweddingMehendi,
-    gallery: [m.preweddingMehendi, m.preweddingHenna, m.preweddingShells, m.preweddingRangoli],
+    gallery: [m.preweddingMehendi, m.preweddingHenna, m.engagementHands, m.engagementFloralWall],
     sample: true,
   },
   {

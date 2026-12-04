@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Gallery } from "@/components/gallery";
 import { ContactCta } from "@/components/sections";
 import { IllustrativeTag, PageHero, Photo, Rosette, SectionIntro } from "@/components/ui";
 import { media } from "@/content/media";
@@ -26,6 +27,24 @@ const capabilities = [
   "On-ground event direction",
 ];
 
+// The Grandlia logo unveiling, told only on this page. TODO(client): approve the story, which was drafted for the
+// site from the photographs (the AK Group line comes from the brief); the sign in the photographs carries the Grandlia Events and Grandlia Rentals logo.
+const unveiling = {
+  photos: [media.unveilingVenue, media.unveilingDrape, media.unveilingGuests, media.unveilingMoment],
+  story: [
+    "Every brand has a first public moment. For Grandlia, it was staged with the restraint we bring to every celebration: one setting, one gesture, and nothing that did not need to be there.",
+    "The sign, bearing the Grandlia Events and Grandlia Rentals logo, stood on a timber easel before the white façade and palms of a heritage palace, wrapped in champagne satin above a red carpet. As the drape fell, the gathered guests saw the name for the first time, framed by the quiet grandeur of the palace grounds.",
+    "Ak Musthafa, CEO of AK Group, is associated with the Grandlia unveiling.",
+    "It was a small ceremony, but it holds the idea behind all of our work: an occasion should look effortless, feel personal and be remembered exactly as it was intended.",
+  ],
+  details: [
+    { label: "Occasion", value: "Logo unveiling" },
+    { label: "Revealed", value: "Grandlia Events & Grandlia Rentals" },
+    { label: "Setting", value: "Heritage palace grounds" },
+    { label: "Signature moment", value: "A satin-draped reveal" },
+  ],
+};
+
 // Portrait frames for the expertise panels, one per family of services.
 const expertiseImages = {
   weddings: media.weddingGardenNight,
@@ -52,27 +71,57 @@ export default async function AboutPage() {
 
       {/* Brand introduction */}
       <section className="section bg-ivory text-ink">
-        <div className="container-luxe grid items-center gap-14 lg:grid-cols-12 lg:gap-20">
-          {/* Capped at the photo's native 480px width so it is never upscaled. */}
-          <figure data-reveal className="mx-auto w-full max-w-[480px] lg:col-span-5">
-            <div className="relative aspect-[3/4] overflow-hidden">
-              <Photo media={media.unveilingMoment} fill quality={90} sizes="(min-width: 1024px) 34vw, 90vw" className="object-cover" />
-            </div>
-            <figcaption className="mt-4 text-xs tracking-[0.24em] text-stone uppercase">The day the Grandlia name was unveiled</figcaption>
-          </figure>
-          <div className="lg:col-span-6 lg:col-start-7">
+        <div className="container-luxe grid gap-10 lg:grid-cols-12 lg:gap-20">
+          <div className="lg:col-span-5">
             <p className="eyebrow text-bronze">Our Story</p>
             <h2 className="display mt-6 text-title-lg">Celebrations as beautiful as your dream.</h2>
-            <div className="mt-8 space-y-5 text-lg leading-relaxed text-stone">
-              <p>
-                Grandlia exists to keep one simple promise: to make every celebration as beautiful as the dream behind it.
-              </p>
-              <p>
-                We are an event house, not a supplier list. Designers, planners, production specialists and hosts work as one
-                team for families, founders and brands who expect more than decoration, in India and around the world.
-              </p>
-            </div>
+          </div>
+          <div className="space-y-5 text-lg leading-relaxed text-stone lg:col-span-6 lg:col-start-7 lg:pt-14">
+            <p>
+              Grandlia exists to keep one simple promise: to make every celebration as beautiful as the dream behind it.
+            </p>
+            <p>
+              We are an event house, not a supplier list. Designers, planners, production specialists and hosts work as one
+              team for families, founders and brands who expect more than decoration, in India and around the world.
+            </p>
             {/* TODO(client): founding story and milestones, in Grandlia's own words, go here once supplied. */}
+          </div>
+        </div>
+      </section>
+
+      {/*
+        The Grandlia logo unveiling: Grandlia's own photographs and the only place on the site that tells this story
+        (the old portfolio and journal URLs redirect here). Details are limited to what the photographs show.
+        TODO(client): confirm Ak Musthafa's spelling, honorific, title and part in the unveiling (no honorific until then, and
+        no photo caption names anyone); venue name, date and anyone else to credit.
+      */}
+      <section id="unveiling" aria-labelledby="unveiling-title" className="section scroll-mt-24 bg-charcoal">
+        <div className="container-luxe grid gap-16 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-5">
+            <div className="lg:sticky lg:top-32">
+              <p className="eyebrow">A Brand Memory</p>
+              <h2 id="unveiling-title" className="display mt-6 text-title-lg">
+                The day the Grandlia name was <em className="text-gold">unveiled.</em>
+              </h2>
+              <div className="mt-8 space-y-5 text-lg leading-relaxed text-ivory/75">
+                {unveiling.story.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+              <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-ivory/10 pt-8">
+                {unveiling.details.map((d) => (
+                  <div key={d.label}>
+                    <dt className="eyebrow">{d.label}</dt>
+                    <dd className="mt-1 font-serif text-xl text-ivory/90">{d.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-8 text-xs tracking-[0.2em] text-mist uppercase">Grandlia&rsquo;s own photography</p>
+            </div>
+          </div>
+          {/* px cap: two columns of at most ~436px keep the 480×640 originals at or below native size on every screen. */}
+          <div className="w-full max-w-[896px] lg:col-span-7 lg:ml-auto">
+            <Gallery images={unveiling.photos} title="The Grandlia logo unveiling" />
           </div>
         </div>
       </section>

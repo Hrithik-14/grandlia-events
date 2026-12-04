@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { site, whatsappHref } from "@/content/site";
-import logo from "@/public/brand/grandlia-logo.png";
-import wordmark from "@/public/brand/grandlia-wordmark.png";
+/* The supplied Rentals logo (black), trimmed and reversed to ivory for dark surfaces. */
+import logo from "@/public/brand/grandlia-logo-rentals-light.png";
 import { ArrowRight, Instagram } from "./icons";
 
 /** Opening line of WhatsApp messages started from the Rentals pages. */
@@ -15,8 +15,8 @@ const sections = [
 ];
 
 /**
- * Grandlia Rentals header: the Grandlia wordmark with a "Rentals" tag (a typographic label beside the real
- * wordmark, not a redrawn logo), the page's sections, a way back to Grandlia Events and the rental request form.
+ * Grandlia Rentals header: the Rentals logo, the page's sections, a way back to Grandlia Events and the rental
+ * request form.
  * Same floating capsule as the Events header (.nav-shell), left-aligned so the two read as related but distinct.
  */
 export function RentalsHeader() {
@@ -30,12 +30,8 @@ export function RentalsHeader() {
       </a>
       <div className="nav-shell">
         <div className="nav-row container-luxe flex items-center justify-between gap-4 sm:gap-6">
-          <Link href={site.rentals.url} aria-label={`${site.rentals.name}, top of page`} className="nav-logo flex shrink-0 items-center gap-3 sm:gap-4">
-            <Image src={wordmark} alt="" sizes="(min-width: 1920px) 7vw, 160px" loading="eager" className="h-7 w-auto sm:h-8 lg:h-10" />
-            <span aria-hidden className="h-6 w-px bg-gold/45 sm:h-7 lg:h-8" />
-            <span aria-hidden className="text-[0.625rem] font-medium tracking-[0.28em] text-gold uppercase sm:text-[0.6875rem] sm:tracking-[0.32em]">
-              Rentals
-            </span>
+          <Link href={site.rentals.url} aria-label={`${site.rentals.name}, top of page`} className="nav-logo flex shrink-0 items-center">
+            <Image src={logo} alt="" sizes="(min-width: 1920px) 13vw, 240px" loading="eager" className="h-11 w-auto sm:h-12 lg:h-14" />
           </Link>
           <nav aria-label="Rentals" className="hidden lg:block">
             <ul className="flex items-center gap-8 xl:gap-10">
@@ -74,9 +70,8 @@ export function RentalsFooter() {
       <div className="container-luxe pt-20 pb-10 lg:pt-28">
         <div className="grid gap-16 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            {/* The supplied master logo, which names both businesses. */}
-            <Image src={logo} alt="Grandlia Rentals & Events" sizes="(min-width: 1920px) 12vw, 280px" className="h-12 w-auto md:h-14" />
-            <p className="display mt-10 text-title-sm">{site.rentals.name}</p>
+            <Image src={logo} alt={site.rentals.name} sizes="(min-width: 1920px) 17vw, 320px" className="h-auto w-64 md:w-80" />
+            <p className="eyebrow mt-8">{site.rentals.venture}</p>
             <p className="mt-3 max-w-sm font-serif text-xl leading-snug text-ivory/75 italic">{site.rentals.line}</p>
             <a href="#rental-request" className="btn btn-gold mt-10 rounded-full">
               Request Rentals <ArrowRight className="size-4" />

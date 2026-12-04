@@ -31,8 +31,8 @@ export default function PrivacyPage() {
           body: (
             <>
               <p>
-                The contact and rental request forms do not send or store your details on this website. What you type stays in your browser and
-                is used only to prepare a WhatsApp message. Nothing is shared until you choose to send that message.
+                The contact form (Plan Your Event) and the rental request form do not send or store your details on this website. What you type stays in your browser and is used
+                only to prepare a WhatsApp message. Nothing is shared until you choose to send that message. The country flags in the phone field are served by this website.
               </p>
               <p>
                 When you send it, your message is delivered through WhatsApp, which processes it under its own terms and privacy policy.
@@ -53,8 +53,9 @@ export default function PrivacyPage() {
           heading: "Links to other services",
           body: (
             <p>
-              Links to WhatsApp, Instagram and social sharing open those services, which have their own privacy practices. Fonts and images
-              on this website are served from this website itself.
+              Links to WhatsApp, Instagram, Google Maps and social sharing open those services, which have their own privacy practices. Fonts
+              and images on this website are served from this website itself. The map on the Contact page is provided by Google Maps: it loads
+              from Google only when you scroll to it, and Google handles that request under its own privacy policy.
             </p>
           ),
         },

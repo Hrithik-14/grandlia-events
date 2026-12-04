@@ -7,5 +7,5 @@ export const size = ogSize;
 export const contentType = "image/png";
 
 export default async function Image() {
-  return renderOg({ eyebrow: site.rentals.name, title: "Every Detail. Beautifully Arranged.", image: media.weddingStageKerala, note: site.rentals.line, brand: "rentals" });
+  return renderOg({ eyebrow: site.rentals.name, title: "Every Detail. Beautifully Arranged.", image: media.corporateBallroom, note: site.rentals.line, brand: "rentals" });
 }

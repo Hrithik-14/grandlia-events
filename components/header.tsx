@@ -1,13 +1,15 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ComponentProps, type FocusEvent, useId, useRef, useState } from "react";
 import type { EventGroup, Media } from "@/content/types";
 import { nav, site, whatsappHref } from "@/content/site";
 import { cn } from "@/lib/utils";
+import wordmark from "@/public/brand/grandlia-wordmark.png";
 import { ArrowRight, ArrowUpRight, ChevronDown, Close, Instagram, Phone, WhatsApp } from "./icons";
-import { IllustrativeTag, Lockup, Photo } from "./ui";
+import { IllustrativeTag, Photo } from "./ui";
 
 export type NavService = { slug: string; title: string; tagline: string; group: EventGroup };
 
@@ -20,10 +22,24 @@ type Props = {
   servicesFeature: Media;
 };
 
-// From 1280px: Services, Portfolio and About left of the centred logo; Testimonials, Journal, Contact and the Grandlia
-// Rentals button right of it. Below that the curtain menu carries every link, and the button stays in the bar from 640px.
+// From 1280px: the logo on the left, then every page link (Services first), then the Grandlia Rentals button on the
+// right. Below that the curtain menu carries every link, and the button stays in the bar from 640px.
 const pages = nav.filter((item) => !item.newTab);
-const [left, right] = [pages.slice(0, 3), pages.slice(3)];
+
+/**
+ * "grandlia | EVENTS": the official wordmark, a gold rule and a typographic label. Decorative: the link names it.
+ */
+function BrandMark({ className }: { className?: string }) {
+  return (
+    <span aria-hidden className={cn("flex items-center gap-2.5 min-[22.5rem]:gap-3 sm:gap-4", className)}>
+      {/* Above the fold on every page: load eagerly so the brand mark never pops in late. Smallest below 360px, so
+          "Menu" still fits beside it in the scrolled capsule at 320px. */}
+      <Image src={wordmark} alt="" sizes="(min-width: 1920px) 8vw, 140px" loading="eager" className="h-6 w-auto min-[22.5rem]:h-8 sm:h-9 min-[100rem]:h-10" />
+      <span className="h-5 w-px bg-gold/45 min-[22.5rem]:h-6 sm:h-7 min-[100rem]:h-8" />
+      <span className="text-[0.625rem] font-medium tracking-[0.28em] text-gold uppercase sm:text-[0.6875rem] sm:tracking-[0.32em]">Events</span>
+    </span>
+  );
+}
 
 /** Grandlia Rentals is a separate journey: it opens in a new tab, and says so. */
 function RentalsButton({ className, ...props }: ComponentProps<"a">) {
@@ -65,20 +81,17 @@ export function Header({ services, groups, menuFeature, servicesFeature }: Props
         Skip to content
       </a>
       <div className="nav-shell">
-        <div className="nav-row container-luxe flex items-center justify-between gap-4 sm:gap-6 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-          <nav aria-label="Main" className="hidden xl:block">
-            <ul className="nav-group flex items-center">{links(left)}</ul>
-          </nav>
-
-          <Link href="/" className="nav-logo block shrink-0" aria-label="Grandlia Events, home">
-            {/* Above the fold on every page: load eagerly so the brand mark never pops in late. */}
-            <Lockup alt="" sizes="(min-width: 1920px) 10vw, 190px" loading="eager" className="h-9 w-auto min-[22.5rem]:h-10 sm:h-11 min-[100rem]:h-12" />
+        <div className="nav-row container-luxe flex items-center justify-between gap-4 sm:gap-6">
+          {/* Scales from its left edge as the bar becomes a capsule, so it stays aligned with the content below. */}
+          <Link href="/" className="nav-logo block shrink-0 origin-left" aria-label="Grandlia Events, home">
+            <BrandMark />
           </Link>
 
-          <div className="nav-group flex items-center justify-end">
-            <nav aria-label="More" className="hidden xl:block">
-              <ul className="nav-group flex items-center">{links(right)}</ul>
-            </nav>
+          <nav aria-label="Main" className="hidden xl:block">
+            <ul className="nav-group flex items-center">{links(pages)}</ul>
+          </nav>
+
+          <div className="flex items-center gap-4 sm:gap-6">
             <RentalsButton className="btn-sm hidden gap-2 px-5 tracking-[0.18em] sm:inline-flex" />
             <button
               type="button"
@@ -100,7 +113,10 @@ export function Header({ services, groups, menuFeature, servicesFeature }: Props
         <div className="menu-panel grid min-h-full md:grid-cols-[1fr_minmax(0,24rem)]">
           <div className="container-luxe flex min-h-dvh flex-col">
             <div className="flex h-[5.5rem] items-center justify-between">
-              <Lockup sizes="(min-width: 1920px) 10vw, 175px" className="h-10 w-auto sm:h-11" />
+              {/* Not a link, so opening the menu still puts focus on Close first. */}
+              <span role="img" aria-label="Grandlia Events">
+                <BrandMark />
+              </span>
               <button
                 type="button"
                 onClick={close}
